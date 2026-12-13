@@ -84,6 +84,30 @@ class SleepTimerRulesTest {
     }
 
     @Test
+    fun `end of album acts only on the last track of the album`() {
+        val album = SleepTimerMode.EndOfAlbum(7)
+        // A next track of the same album: no countdown and no fade.
+        assertNull(SleepTimerRules.remainingMs(album, start, 15_000, 20_000, nextAlbumId = 7))
+        assertEquals(SleepTimerStep(1f, pause = false), SleepTimerRules.step(album, start, 19_000, 20_000, 7))
+        // The last track of the album, or the last of the queue: as "end of track".
+        assertEquals(5_000L, SleepTimerRules.remainingMs(album, start, 15_000, 20_000, nextAlbumId = 8))
+        assertEquals(5_000L, SleepTimerRules.remainingMs(album, start, 15_000, 20_000, nextAlbumId = null))
+        assertEquals(SleepTimerStep(0f, pause = false), SleepTimerRules.step(album, start, 20_000, 20_000, null))
+    }
+
+    @Test
+    fun `end of album pauses on an automatic move to another album`() {
+        val album = SleepTimerMode.EndOfAlbum(7)
+        assertFalse(SleepTimerRules.pausesOnTransition(album, automatic = true, newAlbumId = 7))
+        assertTrue(SleepTimerRules.pausesOnTransition(album, automatic = true, newAlbumId = 8))
+        assertTrue(SleepTimerRules.pausesOnTransition(album, automatic = true, newAlbumId = null))
+        assertFalse(SleepTimerRules.pausesOnTransition(album, automatic = false, newAlbumId = 8))
+        assertTrue(SleepTimerRules.endsWithQueue(album))
+        assertTrue(SleepTimerRules.endsWithQueue(SleepTimerMode.EndOfTrack))
+        assertFalse(SleepTimerRules.endsWithQueue(thirty))
+    }
+
+    @Test
     fun `a fade shorter than the remaining time or of no length keeps full volume`() {
         assertEquals(1f, SleepTimerRules.volumeFor(40_000, 30_000))
         assertEquals(1f, SleepTimerRules.volumeFor(0, 0))

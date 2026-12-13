@@ -25,6 +25,9 @@
     <string name="sleep_timer_end_short">до конца трека</string>
     <string name="sleep_timer_running">Пауза через %1$s.</string>
     <string name="sleep_timer_running_end_of_track">Пауза в конце текущего трека.</string>
+    <string name="sleep_timer_end_of_album">До конца альбома</string>
+    <string name="sleep_timer_end_of_album_short">до конца альбома</string>
+    <string name="sleep_timer_running_end_of_album">Пауза в конце альбома.</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%d минута</item>
         <item quantity="few">%d минуты</item>

@@ -133,6 +133,15 @@ fun PlayerScreen(
                 onClick = onBack,
             )
             Spacer(Modifier.weight(1f))
+            // Without a mockup (task 2.9.3): the sleep timer left of the sound, lit while it runs; it left the track
+            // menu, which was too long on small phones.
+            RoundIconButton(
+                icon = DesignR.drawable.ic_moon,
+                contentDescription = stringResource(DesignR.string.track_action_sleep_timer),
+                onClick = { sleepDialogOpen = true },
+                accented = sleepTimer != null,
+            )
+            Spacer(Modifier.width(MuzzzloDimens.ContentGap))
             // Without a mockup (task 2.7.2): tuning and speed left of the lyrics, lit while not as recorded.
             RoundIconButton(
                 icon = DesignR.drawable.ic_audio_lines,
@@ -261,6 +270,7 @@ fun PlayerScreen(
             timer = sleepTimer,
             onMinutes = sleepTimerViewModel::onMinutesChosen,
             onEndOfTrack = sleepTimerViewModel::onEndOfTrackChosen,
+            onEndOfAlbum = sleepTimerViewModel::onEndOfAlbumChosen.takeIf { track?.albumId != null },
             onCancel = sleepTimerViewModel::onCancel,
             onDismiss = { sleepDialogOpen = false },
         )
@@ -286,7 +296,6 @@ fun PlayerScreen(
                 viewModel.onTrackAction(track, action)
                 when (action) {
                     TrackAction.EditTags -> onEditTags(track.id)
-                    TrackAction.SleepTimer -> sleepDialogOpen = true
                     else -> Unit
                 }
             },

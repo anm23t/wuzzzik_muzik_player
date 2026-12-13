@@ -34,6 +34,10 @@ internal class DefaultSleepTimer(
         current.value = SleepTimerMode.EndOfTrack
     }
 
+    override fun startEndOfAlbum(albumId: Long) {
+        current.value = SleepTimerMode.EndOfAlbum(albumId)
+    }
+
     override fun cancel() {
         current.value = null
     }

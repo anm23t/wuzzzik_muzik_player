@@ -219,7 +219,6 @@ class AutoPlaylistViewModel
                 TrackAction.EditTags,
                 TrackAction.SyncLyrics,
                 TrackAction.Share,
-                TrackAction.SleepTimer,
                 TrackAction.DeleteFile,
                 -> Unit
             }
@@ -370,7 +369,6 @@ class PlaylistViewModel
                 TrackAction.EditTags,
                 TrackAction.SyncLyrics,
                 TrackAction.Share,
-                TrackAction.SleepTimer,
                 TrackAction.DeleteFile,
                 -> Unit
             }

@@ -25,6 +25,9 @@
     <string name="sleep_timer_end_short">end of track</string>
     <string name="sleep_timer_running">Playback pauses in %1$s.</string>
     <string name="sleep_timer_running_end_of_track">Playback pauses at the end of the current track.</string>
+    <string name="sleep_timer_end_of_album">End of album</string>
+    <string name="sleep_timer_end_of_album_short">end of album</string>
+    <string name="sleep_timer_running_end_of_album">Playback pauses at the end of the album.</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>

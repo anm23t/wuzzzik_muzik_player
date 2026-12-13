@@ -76,8 +76,6 @@ class PlayerViewModel
                 TrackAction.SyncLyrics,
                 -> Unit
                 TrackAction.AddToPlaylist, TrackAction.RemoveFromPlaylist -> Unit
-                // The screen opens the sleep timer dialog.
-                TrackAction.SleepTimer -> Unit
                 // The app deletes the file through LocalTrackDeleter.
                 TrackAction.DeleteFile -> Unit
                 // Favorites and rating go through TrackMarksMenu, the menu does not report them.

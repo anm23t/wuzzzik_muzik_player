@@ -55,6 +55,11 @@ class SleepTimerViewModel
 
         fun onEndOfTrackChosen() = timer.startEndOfTrack()
 
+        /** "End of album" for the album of the current track; nothing for a track without an album. */
+        fun onEndOfAlbumChosen() {
+            player.state.value.currentTrack?.albumId?.let(timer::startEndOfAlbum)
+        }
+
         fun onCancel() = timer.cancel()
 
         private fun uiOf(mode: SleepTimerMode?): Flow<SleepTimerUi?> =
@@ -70,6 +75,8 @@ class SleepTimerViewModel
                             delay((remaining % MS_PER_SECOND).takeIf { it > 0 } ?: MS_PER_SECOND)
                         }
                     }
+                // The tracks left of the album are not counted: the badge says "end of album".
+                is SleepTimerMode.EndOfAlbum -> flowOf(SleepTimerUi(mode, remainingMs = null))
                 SleepTimerMode.EndOfTrack ->
                     player.state.map { state ->
                         val end = state.durationMs.takeIf { it > 0 }

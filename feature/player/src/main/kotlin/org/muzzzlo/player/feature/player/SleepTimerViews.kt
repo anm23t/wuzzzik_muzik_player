@@ -64,6 +64,7 @@ internal fun SleepTimerDialog(
     timer: SleepTimerUi?,
     onMinutes: (Int) -> Unit,
     onEndOfTrack: () -> Unit,
+    onEndOfAlbum: (() -> Unit)?,
     onCancel: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -101,16 +102,30 @@ internal fun SleepTimerDialog(
                 onDismiss()
             },
         )
+        if (onEndOfAlbum != null) {
+            RadioOptionRow(
+                stringResource(R.string.sleep_timer_end_of_album),
+                selected = timer?.mode is SleepTimerMode.EndOfAlbum,
+                onClick = {
+                    onEndOfAlbum()
+                    onDismiss()
+                },
+            )
+        }
     }
 }
 
 @Composable
 private fun remainingText(timer: SleepTimerUi): String =
-    timer.remainingMs?.let(::formatTime) ?: stringResource(R.string.sleep_timer_end_short)
+    when {
+        timer.mode is SleepTimerMode.EndOfAlbum -> stringResource(R.string.sleep_timer_end_of_album_short)
+        else -> timer.remainingMs?.let(::formatTime) ?: stringResource(R.string.sleep_timer_end_short)
+    }
 
 @Composable
 private fun runningText(timer: SleepTimerUi): String =
     when (timer.mode) {
         is SleepTimerMode.After -> stringResource(R.string.sleep_timer_running, remainingText(timer))
         SleepTimerMode.EndOfTrack -> stringResource(R.string.sleep_timer_running_end_of_track)
+        is SleepTimerMode.EndOfAlbum -> stringResource(R.string.sleep_timer_running_end_of_album)
     }

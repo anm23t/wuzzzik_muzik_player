@@ -122,7 +122,6 @@ class GeneratedPlaylistViewModel
                 TrackAction.EditTags,
                 TrackAction.SyncLyrics,
                 TrackAction.Share,
-                TrackAction.SleepTimer,
                 TrackAction.DeleteFile,
                 -> Unit
             }

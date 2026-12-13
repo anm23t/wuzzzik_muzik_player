@@ -20,8 +20,7 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
  * Menu of actions for one track. Not in the mockup: built from the sort dialog
  * (DESIGN.md, section 7). The menu closes itself after a choice through [onDismiss].
  *
- * @param actions items to show; the playlist card adds [TrackAction.RemoveFromPlaylist], the player
- * [TrackAction.SleepTimer].
+ * @param actions items to show; the playlist card adds [TrackAction.RemoveFromPlaylist].
  * @param artists names of the artists, shown under the title.
  * @param loadArtists loads the artists of the track with their photos when the menu opens. "Go to artist" is shown
  * only with [onOpenArtist] and at least one artist: one artist opens at once (by id), several open

@@ -19,6 +19,7 @@ import org.muzzzlo.player.core.model.PlayerState
 import org.muzzzlo.player.core.model.SleepTimer
 import org.muzzzlo.player.core.model.SleepTimerMode
 import org.muzzzlo.player.core.model.SleepTimerRules
+import org.muzzzlo.player.core.model.Track
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SleepTimerViewModelTest {
@@ -115,6 +116,31 @@ class SleepTimerViewModelTest {
             assertNull(vm.state.value)
         }
 
+    @Test
+    fun `end of album waits for the album of the current track and has no countdown`() =
+        scope.runTest {
+            val vm = viewModel()
+            player.state.value = PlayerState(currentTrack = track(albumId = 7))
+            vm.onEndOfAlbumChosen()
+            runCurrent()
+
+            assertEquals(SleepTimerMode.EndOfAlbum(7), vm.state.value?.mode)
+            assertNull(vm.state.value?.remainingMs)
+        }
+
+    @Test
+    fun `end of album does nothing for a track without an album`() =
+        scope.runTest {
+            val vm = viewModel()
+            player.state.value = PlayerState(currentTrack = track(albumId = null))
+            vm.onEndOfAlbumChosen()
+            runCurrent()
+
+            assertNull(vm.state.value)
+        }
+
+    private fun track(albumId: Long?) = Track(1, "content://1", "A", listOf("X"), albumId, null, 1_000, null)
+
     private class FakeSleepTimer(
         private val clock: () -> Long,
     ) : SleepTimer {
@@ -128,6 +154,10 @@ class SleepTimerViewModelTest {
 
         override fun startEndOfTrack() {
             mode.value = SleepTimerMode.EndOfTrack
+        }
+
+        override fun startEndOfAlbum(albumId: Long) {
+            mode.value = SleepTimerMode.EndOfAlbum(albumId)
         }
 
         override fun cancel() {

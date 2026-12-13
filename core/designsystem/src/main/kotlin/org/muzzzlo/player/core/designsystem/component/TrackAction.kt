@@ -39,9 +39,6 @@ enum class TrackAction(
     /** Opens the system share sheet; [TrackActionsMenu] does it itself when it knows the track's address. */
     Share(R.drawable.ic_share, R.string.track_action_share),
 
-    /** Only in the menu of the big player: the screen opens the sleep timer dialog. */
-    SleepTimer(R.drawable.ic_moon, R.string.track_action_sleep_timer),
-
     /**
      * Opens the screen of manual lyrics sync through [LocalLyricsSync] (task 2.7.7); shown only for a track with
      * lyrics. The ViewModel has nothing to do.
@@ -56,13 +53,16 @@ enum class TrackAction(
     ;
 
     companion object {
-        /** The items of every track menu; the playlist card adds [RemoveFromPlaylist], the player [SleepTimer]. */
-        val Default: List<TrackAction> = entries - RemoveFromPlaylist - SleepTimer
+        /**
+         * The items of every track menu; the playlist card adds [RemoveFromPlaylist]. The sleep timer has a button of
+         * its own in the player (task 2.9.3).
+         */
+        val Default: List<TrackAction> = entries - RemoveFromPlaylist
 
         /** The menu of the big player. */
-        val Player: List<TrackAction> = entries - RemoveFromPlaylist
+        val Player: List<TrackAction> = Default
 
         /** The menu of a track in the playlist card. */
-        val Playlist: List<TrackAction> = entries - SleepTimer
+        val Playlist: List<TrackAction> = entries
     }
 }

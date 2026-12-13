@@ -178,7 +178,8 @@ internal class SafeTagWriter(
             after.format != before.format -> "format ${after.format} instead of ${before.format}"
             after.id3v2Version != null && after.id3v2Version != expected.id3v2Version ->
                 "ID3v2.${after.id3v2Version} instead of ID3v2.${expected.id3v2Version}"
-            after.properties != expected.properties -> "tags ${after.properties} instead of ${expected.properties}"
+            after.properties != expected.properties ->
+                "tags " + TagDifference.describe(after.properties, expected.properties)
             after.pictureCount != expected.pictureCount ->
                 "${after.pictureCount} pictures instead of ${expected.pictureCount}"
             cover is CoverEdit.Replace && !coverMatches(target, workingCopy, cover) -> "the new cover was not stored"

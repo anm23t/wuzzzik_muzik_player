@@ -74,6 +74,24 @@ class SafeTagWriterTest {
             assertNoTransactionsLeft()
         }
 
+    @Test
+    fun `an ID3v2_3 date that the format cannot hold is saved as a full ISO date`() =
+        runTest {
+            // TYER "2023/11/10": TagLib kept only "2023", the check failed and the lyrics were not saved.
+            val file = copyOf("date_slash_v23.mp3")
+
+            val edit = TagEdit.from(readSuccess(file).tags).copy(lyrics = "[00:01.00] line")
+
+            assertEquals(TagWriteResult.Success, writer().writeTags(target(file), edit))
+
+            val properties = rawProperties(file)
+            assertEquals(listOf("2023-11-10"), properties["DATE"])
+            assertEquals(listOf("2020"), properties["ORIGINALDATE"])
+            assertEquals(listOf("[00:01.00] line"), properties["LYRICS"])
+            assertEquals(listOf("Date test"), properties["TITLE"])
+            assertEquals(3, readSuccess(file).id3v2Version)
+        }
+
     @ParameterizedTest
     @EnumSource(Fixture::class)
     fun `split artists come back unchanged after a write and a read`(fixture: Fixture) =

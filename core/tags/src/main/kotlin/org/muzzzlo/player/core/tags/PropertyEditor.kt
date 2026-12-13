@@ -17,6 +17,8 @@ import org.muzzzlo.player.core.model.TagEdit
  *   cannot be stored there and is dropped. Vorbis comments store the number alone and the total in
  *   `TRACKTOTAL` / `DISCTOTAL`, or in `TOTALTRACKS` / `TOTALDISCS` when the file already spells it so;
  * - the year replaces the whole date (`DATE`);
+ * - in ID3v2.3 `DATE` and `ORIGINALDATE` are brought into the form that format keeps ([Id3v23Dates]), even when not
+ *   edited: saving rewrites them anyway, and a date it cannot hold would otherwise be cut without notice;
  * - lyrics go to the key they were read from (`LYRICS`, `LYRICS:<description>` or `UNSYNCEDLYRICS`), `LYRICS`
  *   for a file without lyrics; removing them removes every lyrics key, so no other text shows up instead.
  */
@@ -61,6 +63,11 @@ internal object PropertyEditor {
         )
         result.setYear(current.year, edit.year.cleaned())
         result.setLyrics(current.lyrics, edit.lyrics?.takeIf { it.isNotBlank() })
+        if (joinValues) {
+            // The form ID3v2.3 keeps; a key whose value cannot be kept at all goes.
+            result["DATE"]?.firstOrNull()?.let { result.put("DATE", Id3v23Dates.date(it)) }
+            result["ORIGINALDATE"]?.firstOrNull()?.let { result.put("ORIGINALDATE", Id3v23Dates.originalDate(it)) }
+        }
         return result
     }
 

@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +46,8 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 
 /**
  * Dialog in the style of the sort dialog (15:111): title, optional header buttons, a close button
- * and the content below. The content scrolls when the screen is short.
+ * and the content below. The content scrolls when the screen is short; [footer], if given, stays under it in view
+ * (for the button of a dialog whose text can be long). The dialog keeps clear of the system bars.
  *
  * @param headerActions extra round buttons between the title and the close button ("New sort", 15:114).
  */
@@ -53,12 +57,15 @@ fun MuzzzloDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     headerActions: @Composable RowScope.() -> Unit = {},
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             modifier
-                .padding(horizontal = MuzzzloDimens.DialogMargin)
+                // Edge to edge the dialog window reaches under the system bars: keep it between them.
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = MuzzzloDimens.DialogMargin, vertical = MuzzzloDimens.SectionGap)
                 .widthIn(max = MuzzzloDimens.DialogMaxWidth)
                 .fillMaxWidth()
                 .shadow(
@@ -93,10 +100,12 @@ fun MuzzzloDialog(
                 )
             }
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                // Shrinks to the space left, so a footer below it always stays in view.
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(MuzzzloDimens.SectionGap),
                 content = content,
             )
+            footer?.invoke(this)
         }
     }
 }

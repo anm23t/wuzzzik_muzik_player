@@ -27,6 +27,21 @@ class PropertyEditorTest {
     }
 
     @Test
+    fun `ID3v2_3 dates are brought into the form the format keeps, other formats keep theirs`() {
+        val properties =
+            mapOf("TITLE" to listOf("Song"), "DATE" to listOf("2023/11/10"), "ORIGINALDATE" to listOf("2020/01/02"))
+        val edit = TagEdit.from(PropertyMapper.toTrackTags(properties, pictureCount = 0)).copy(lyrics = "text")
+
+        val v23 = PropertyEditor.apply(properties, edit, AudioFormat.MP3, id3v2Version = 3)
+        val v24 = PropertyEditor.apply(properties, edit, AudioFormat.MP3, id3v2Version = 4)
+
+        assertEquals(listOf("2023-11-10"), v23["DATE"])
+        assertEquals(listOf("2020"), v23["ORIGINALDATE"])
+        assertEquals(listOf("2023/11/10"), v24["DATE"])
+        assertEquals(listOf("2020/01/02"), v24["ORIGINALDATE"])
+    }
+
+    @Test
     fun `unknown fields are kept when known ones change`() {
         val properties = mapOf("TITLE" to listOf("Old"), "MY_FIELD" to listOf("a", "b"), "PRIV" to listOf("x"))
 

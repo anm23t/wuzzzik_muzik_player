@@ -81,9 +81,12 @@ internal fun ProblemDialog(
     problem: WriteProblem,
     onDismiss: () -> Unit,
 ) {
-    MuzzzloDialog(title = stringResource(R.string.tag_editor_problem_title), onDismiss = onDismiss) {
+    MuzzzloDialog(
+        title = stringResource(R.string.tag_editor_problem_title),
+        onDismiss = onDismiss,
+        footer = { PillButton(stringResource(R.string.tag_editor_ok), onClick = onDismiss, wide = true) },
+    ) {
         DialogText(problemText(problem))
-        PillButton(stringResource(R.string.tag_editor_ok), onClick = onDismiss, wide = true)
     }
 }
 

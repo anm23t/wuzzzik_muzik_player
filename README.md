@@ -28,8 +28,12 @@ The screenshots use made-up test tracks with generated covers.
 
 **Playback**
 - Background playback with a media notification, lock screen and headset buttons; gapless playback and crossfade.
-- ReplayGain, a 10-band equalizer, sleep timer, skip silence.
-- **Sound**: tuning from 415 to 466 Hz (432 Hz is one tap away), speed from 0.5× to 2.0×, the Nightcore and Slowed
+- ReplayGain, a 10-band equalizer, skip silence, a sleep timer by minutes, to the end of the track or of the album.
+- **Track volume**: −12 to +12 dB for one track, for files ReplayGain cannot level (or that have no ReplayGain tags).
+- **Non-stop**: when the album or playlist ends and repeat is off, similar tracks from your library keep playing:
+  the same artists, artists you listen to with them, favorites and tracks rated 7.0 and up. A cross under the cover
+  keeps a track out of it.
+- **Sound**: track volume, tuning from 415 to 466 Hz (432 Hz is one tap away), speed from 0.5× to 2.0×, the Nightcore and Slowed
   presets with the pitch shift shown in semitones.
 - Waveform instead of a progress bar; the accent color and the live background follow the playing cover.
 - A home screen widget in two sizes, six font pairs to choose from.
@@ -38,7 +42,8 @@ The screenshots use made-up test tracks with generated covers.
 - From the lyrics tag, or from an `.lrc` / `.ttml` file next to the track. The most detailed one wins: TTML, then LRC
   with word times, then LRC by lines, then plain text.
 - Synced lines light up word by word; several voices stand on their own sides, backing vocals under the line.
-- Sync lyrics by hand: tap along to the music, shift lines by 0.1 s, save back into the file.
+- Sync lyrics by hand from the tag editor: tap along to the music, drag along the waveform, shift lines by 0.1 s,
+  save back into the file.
 
 **Tags**
 - Title, artists, album, album artists, year, genres, track and disc numbers, cover, lyrics. Written into the file
@@ -81,8 +86,11 @@ Some actions have no button of their own. Here is where they hide.
 | Player | Tap the artists | Opens the artist; with several artists you pick one |
 | Player, waveform | Tap or drag | Seek |
 | Player, lyrics | Tap a line | Jumps to that line |
-| Player, top row | Tap the waveform icon | Tuning and speed; the icon lights up while anything differs from normal |
-| Player, "…" | Sleep timer, Sync lyrics, Edit tags | |
+| Player, top row | Tap the moon | Sleep timer; the moon lights up while it runs |
+| Player, top row | Tap the waveform icon | Track volume, tuning and speed; the icon lights up while anything differs from normal |
+| Player, under the cover | Tap "Non-stop ×" | Non-stop never suggests this track again (Settings → Playback lists them) |
+| Queue | Non-stop switch | Turns Non-stop on or off right where you see the end of the queue |
+| Tag editor | "Sync lyrics" next to "Find lyrics online" | Opens manual lyrics sync |
 | Queue | Press and hold a row | Track menu; drag the handle to reorder |
 | Any list of songs | Press and hold a song | Selection: edit tags of several songs, add them to a playlist, rename files |
 | Album card | Pencil | Tags of the whole album, rename its files |

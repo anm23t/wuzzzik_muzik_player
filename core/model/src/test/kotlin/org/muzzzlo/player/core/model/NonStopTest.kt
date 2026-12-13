@@ -127,6 +127,22 @@ class NonStopTest {
         assertFalse(pick(listOf(seed), listOf(facts(track(2, "Zed")))).isEmpty())
     }
 
+    @Test
+    fun `many scored tracks are ordered without breaking the sort`() {
+        // A daily mix as the queue: five seed artists sharing a genre with much of the library. The chance in the
+        // order once made the sort compare inconsistently, it threw and non-stop added nothing.
+        val queue = (1L..5L).map { track(it, "Seed$it") }
+        val library =
+            queue.map { facts(it, listOf("Rock")) } +
+                (100L until 1_100L).map { id ->
+                    facts(track(id, "Artist${id % 300}", rating = 70 + (id % 31).toInt()), listOf("rock"))
+                }
+        repeat(50) { seed ->
+            val picked = NonStop.pick(NonStopInput(queue, library, emptyList(), now), random = Random(seed))
+            assertEquals(NonStop.BATCH, picked.size)
+        }
+    }
+
     private companion object {
         const val DAY_MS = 86_400_000L
     }

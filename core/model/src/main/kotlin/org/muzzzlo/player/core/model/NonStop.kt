@@ -84,7 +84,9 @@ object NonStop {
             eligible
                 .map { it to score(it, seedArtists, neighbours, seedGenres) }
                 .filter { (_, score) -> score > 0.0 }
-                .sortedByDescending { (_, score) -> score + random.nextDouble() * CHANCE }
+                // The chance is drawn once per track: drawn inside the comparison it broke the sort of long lists.
+                .map { (facts, score) -> facts to score + random.nextDouble() * CHANCE }
+                .sortedByDescending { (_, score) -> score }
         val picked = mutableListOf<TrackFacts>()
         val perArtist = HashMap<String, Int>()
 

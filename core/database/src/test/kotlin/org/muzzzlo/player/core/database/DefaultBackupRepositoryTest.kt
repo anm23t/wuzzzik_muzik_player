@@ -219,6 +219,27 @@ class DefaultBackupRepositoryTest {
         }
 
     @Test
+    fun `a track volume goes through the backup and never replaces one set on the device`() =
+        runBlocking {
+            val loud = track("Loud")
+            val quiet = track("Quiet")
+            db.libraryDao().setVolumeOffset(loud, -35)
+            db.libraryDao().setVolumeOffset(quiet, 60)
+            val json = repository().exportJson()
+
+            val other = fresh()
+            val newLoud = track("Loud", target = other)
+            val newQuiet = track("Quiet", target = other)
+            other.libraryDao().setVolumeOffset(newQuiet, 20)
+            repository(other).importJson(json)
+
+            val rows = other.backupDao().trackIdentities().associateBy { it.id }
+            assertEquals(-35, rows.getValue(newLoud).volumeOffsetTenths)
+            assertEquals(20, rows.getValue(newQuiet).volumeOffsetTenths)
+            other.close()
+        }
+
+    @Test
     fun `marks of tracks missing from the library are counted as unmatched`() =
         runBlocking {
             track("Gone", rating = 10)

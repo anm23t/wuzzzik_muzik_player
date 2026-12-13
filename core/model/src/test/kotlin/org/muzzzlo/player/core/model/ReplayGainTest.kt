@@ -40,6 +40,32 @@ class ReplayGainTest {
     }
 
     @Test
+    fun `a track volume adds to the gain and applies also with ReplayGain off`() {
+        val info = ReplayGainInfo(trackGainDb = -3f)
+        val track = ReplayGainSettings(mode = ReplayGainMode.TRACK)
+        assertEquals(ReplayGain.dbToLinear(3f), ReplayGain.factor(track, info, false, offsetDb = 6f), TOLERANCE)
+        assertEquals(ReplayGain.dbToLinear(-9f), ReplayGain.factor(track, info, false, offsetDb = -6f), TOLERANCE)
+        val off = ReplayGainSettings(mode = ReplayGainMode.OFF)
+        assertEquals(ReplayGain.dbToLinear(4.5f), ReplayGain.factor(off, info, false, offsetDb = 4.5f), TOLERANCE)
+    }
+
+    @Test
+    fun `clip protection stops a raise at the peak but never lowers the ReplayGain`() {
+        val track = ReplayGainSettings(mode = ReplayGainMode.TRACK)
+        // A quiet track with a peak of 0.5: at most twice as loud.
+        val quiet = ReplayGainInfo(trackGainDb = 0f, trackPeak = 0.5f)
+        assertEquals(2f, ReplayGain.factor(track, quiet, false, offsetDb = 12f), TOLERANCE)
+        assertEquals(ReplayGain.dbToLinear(3f), ReplayGain.factor(track, quiet, false, offsetDb = 3f), TOLERANCE)
+        // A peak at full scale: a raise stops at 0 dB, a cut still works.
+        val loud = ReplayGainInfo(trackGainDb = -3f, trackPeak = 1f)
+        assertEquals(1f, ReplayGain.factor(track, loud, false, offsetDb = 6f), TOLERANCE)
+        assertEquals(ReplayGain.dbToLinear(-6f), ReplayGain.factor(track, loud, false, offsetDb = -3f), TOLERANCE)
+        // Without clip protection the raise is whole.
+        val free = track.copy(clipProtection = false)
+        assertEquals(ReplayGain.dbToLinear(3f), ReplayGain.factor(free, loud, false, offsetDb = 6f), TOLERANCE)
+    }
+
+    @Test
     fun `decibels to linear`() {
         assertEquals(1f, ReplayGain.dbToLinear(0f), TOLERANCE)
         assertEquals(10f, ReplayGain.dbToLinear(20f), TOLERANCE)

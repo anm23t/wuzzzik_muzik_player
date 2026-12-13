@@ -14,6 +14,7 @@ data class TrackIdentity(
     @ColumnInfo(name = "rating_tenths") val ratingTenths: Int?,
     @ColumnInfo(name = "is_favorite") val isFavorite: Boolean,
     @ColumnInfo(name = "favorited_at") val favoritedAt: Long?,
+    @ColumnInfo(name = "volume_offset_tenths") val volumeOffsetTenths: Int = 0,
 )
 
 /** An artist spelling with the name of its artist. */
@@ -34,7 +35,10 @@ data class PlaylistEntryIdentity(
 /** Reads and writes the data that the backup carries and the other DAOs do not expose (ARCHITECTURE.md, section 8). */
 @Dao
 interface BackupDao {
-    @Query("SELECT id, title, artist_tag_values, duration_ms, rating_tenths, is_favorite, favorited_at FROM track")
+    @Query(
+        "SELECT id, title, artist_tag_values, duration_ms, rating_tenths, is_favorite, favorited_at, " +
+            "volume_offset_tenths FROM track",
+    )
     suspend fun trackIdentities(): List<TrackIdentity>
 
     @Query(
@@ -55,6 +59,12 @@ interface BackupDao {
         rating: Int?,
         favorite: Boolean,
         favoritedAt: Long?,
+    )
+
+    @Query("UPDATE track SET volume_offset_tenths = :tenths WHERE id = :id")
+    suspend fun setVolumeOffset(
+        id: Long,
+        tenths: Int,
     )
 
     @Query("SELECT * FROM playlist ORDER BY id")

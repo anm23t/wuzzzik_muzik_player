@@ -292,3 +292,11 @@ val MIGRATION_20_21 =
             db.execSQL("ALTER TABLE `generated_playlist` ADD COLUMN `saved_playlist_id` INTEGER")
         }
     }
+
+/** 21 to 22 (task 2.9.4): the volume of a track set by the user. */
+val MIGRATION_21_22 =
+    object : Migration(21, 22) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `track` ADD COLUMN `volume_offset_tenths` INTEGER NOT NULL DEFAULT 0")
+        }
+    }

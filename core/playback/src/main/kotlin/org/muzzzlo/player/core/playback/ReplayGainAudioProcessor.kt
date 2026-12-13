@@ -7,6 +7,7 @@ import androidx.media3.common.util.UnstableApi
 import org.muzzzlo.player.core.model.ReplayGain
 import org.muzzzlo.player.core.model.ReplayGainInfo
 import org.muzzzlo.player.core.model.ReplayGainSettings
+import org.muzzzlo.player.core.model.TrackVolume
 import java.nio.ByteBuffer
 import kotlin.math.roundToInt
 
@@ -15,10 +16,12 @@ import kotlin.math.roundToInt
  * sink in `Format.customData`, so it switches exactly where the samples of the next track start.
  *
  * @property albumInOrder the track plays between tracks of its own album, see [playsAlbumInOrder].
+ * @property trackId the track, for its volume set by the user (task 2.9.4); null for items of other apps.
  */
 internal data class ReplayGainStream(
     val info: ReplayGainInfo,
     val albumInOrder: Boolean,
+    val trackId: Long? = null,
 ) {
     companion object {
         /** A track without ReplayGain values, outside of an album. */
@@ -41,7 +44,11 @@ internal fun playsAlbumInOrder(
  * it can also make a track louder. Samples that would go over full scale are clamped; with clip protection on and a
  * peak in the tags this does not happen. A change of the factor is spread over [RAMP_MS] to avoid a click.
  *
- * [settings] and [stream] may be set from any thread; the samples are processed on the playback thread.
+ * The volume the user set for the track ([volumeOffsets], task 2.9.4) is added to the ReplayGain and follows a change
+ * at once, so the user hears the new volume while moving the slider.
+ *
+ * [settings], [stream] and [volumeOffsets] may be set from any thread; the samples are processed on the playback
+ * thread.
  */
 @UnstableApi
 internal class ReplayGainAudioProcessor(
@@ -59,8 +66,15 @@ internal class ReplayGainAudioProcessor(
             updateTarget()
         }
 
+    /** Volume of the tracks set by the user, tenths of a dB by track id; tracks not in it play at 0. */
+    @Volatile var volumeOffsets: Map<Long, Int> = emptyMap()
+        set(value) {
+            field = value
+            updateTarget()
+        }
+
     /** The factor the samples are moving towards. */
-    @Volatile var targetFactor: Float = factorOf(settings, stream)
+    @Volatile var targetFactor: Float = factorOf(settings, stream, emptyMap())
         private set
 
     private var currentFactor = targetFactor
@@ -111,7 +125,7 @@ internal class ReplayGainAudioProcessor(
     }
 
     private fun updateTarget() {
-        targetFactor = factorOf(settings, stream)
+        targetFactor = factorOf(settings, stream, volumeOffsets)
     }
 
     private fun nextFactor(): Float {
@@ -134,7 +148,11 @@ internal class ReplayGainAudioProcessor(
         fun factorOf(
             settings: ReplayGainSettings,
             stream: ReplayGainStream,
-        ): Float = ReplayGain.factor(settings, stream.info, stream.albumInOrder)
+            volumeOffsets: Map<Long, Int>,
+        ): Float {
+            val offsetTenths = stream.trackId?.let(volumeOffsets::get) ?: 0
+            return ReplayGain.factor(settings, stream.info, stream.albumInOrder, TrackVolume.toDb(offsetTenths))
+        }
 
         fun scale(
             sample: Short,

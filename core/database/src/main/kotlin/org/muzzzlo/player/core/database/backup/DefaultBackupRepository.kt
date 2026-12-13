@@ -83,7 +83,10 @@ class DefaultBackupRepository
             }
 
         private suspend fun collect(): BackupData {
-            val marked = backup.trackIdentities().filter { it.ratingTenths != null || it.isFavorite }
+            val marked =
+                backup.trackIdentities().filter {
+                    it.ratingTenths != null || it.isFavorite || it.volumeOffsetTenths != 0
+                }
             return BackupData(
                 createdAtMs = clock.millis(),
                 settings = settings.settings.first(),
@@ -108,6 +111,7 @@ class DefaultBackupRepository
                             it.ratingTenths,
                             it.isFavorite,
                             it.favoritedAt.takeIf { _ -> it.isFavorite },
+                            it.volumeOffsetTenths,
                         )
                     },
                 events = eventsOf(),
@@ -274,8 +278,20 @@ class DefaultBackupRepository
             return added
         }
 
-        /** A rating fills an empty one and never replaces the user's newer choice; favorite is added, never removed. */
+        /**
+         * A rating fills an empty one and never replaces the user's newer choice; favorite is added, never removed;
+         * a volume fills a track whose volume was not changed (task 2.9.4).
+         */
         private suspend fun mergeMark(
+            track: TrackIdentity,
+            mark: BackupTrackMark,
+        ): Boolean {
+            val volumeFilled = track.volumeOffsetTenths == 0 && mark.volumeOffsetTenths != 0
+            if (volumeFilled) backup.setVolumeOffset(track.id, mark.volumeOffsetTenths)
+            return mergeRatingAndFavorite(track, mark) || volumeFilled
+        }
+
+        private suspend fun mergeRatingAndFavorite(
             track: TrackIdentity,
             mark: BackupTrackMark,
         ): Boolean {

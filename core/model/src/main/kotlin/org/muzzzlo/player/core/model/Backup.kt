@@ -35,6 +35,8 @@ data class BackupTrackMark(
     val favorite: Boolean,
     /** When the track became a favorite (epoch ms), null when unknown or for older backups. */
     val favoritedAtMs: Long? = null,
+    /** Volume of the track set by the user ([TrackVolume], task 2.9.4); 0 also for older backups. */
+    val volumeOffsetTenths: Int = 0,
 )
 
 /** A track of a backed up playlist, found again like in [BackupTrackMark]. */
@@ -143,6 +145,7 @@ object BackupJson {
                             "rating" to it.ratingTenths,
                             "favorite" to it.favorite,
                             "favoritedAt" to it.favoritedAtMs,
+                            "volumeOffset" to it.volumeOffsetTenths.takeIf { v -> v != 0 },
                         )
                     },
                 "events" to
@@ -251,6 +254,7 @@ object BackupJson {
             it.long("rating")?.toInt()?.coerceIn(0, MAX_RATING),
             it["favorite"] as? Boolean ?: false,
             it.long("favoritedAt"),
+            TrackVolume.clamp(it.long("volumeOffset")?.toInt() ?: 0),
         )
 
     private fun eventOf(it: Map<*, *>) =

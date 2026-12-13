@@ -105,6 +105,7 @@ fun PlayerScreen(
     val sleepTimer by sleepTimerViewModel.state.collectAsStateWithLifecycle()
     var sleepDialogOpen by remember { mutableStateOf(false) }
     val sound by soundViewModel.state.collectAsStateWithLifecycle()
+    val trackVolume by soundViewModel.trackVolume.collectAsStateWithLifecycle()
     var soundDialogOpen by remember { mutableStateOf(false) }
     val track = state.currentTrack
     var menuOpen by remember { mutableStateOf(false) }
@@ -142,12 +143,13 @@ fun PlayerScreen(
                 accented = sleepTimer != null,
             )
             Spacer(Modifier.width(MuzzzloDimens.ContentGap))
-            // Without a mockup (task 2.7.2): tuning and speed left of the lyrics, lit while not as recorded.
+            // Without a mockup (task 2.7.2): tuning and speed left of the lyrics, lit while not as recorded or while
+            // the current track has a volume of its own (task 2.9.4).
             RoundIconButton(
                 icon = DesignR.drawable.ic_audio_lines,
                 contentDescription = stringResource(R.string.sound_button),
                 onClick = { soundDialogOpen = true },
-                accented = !sound.isDefault,
+                accented = !sound.isDefault || (trackVolume?.tenths ?: 0) != 0,
             )
             Spacer(Modifier.width(MuzzzloDimens.ContentGap))
             // Without a mockup (task 2.0.7): the lyrics button left of the menu, lit while the lyrics are shown.
@@ -279,6 +281,8 @@ fun PlayerScreen(
         val actions =
             remember(soundViewModel) {
                 SoundActions(
+                    onTrackVolume = soundViewModel::onTrackVolumeMoved,
+                    onResetTrackVolume = soundViewModel::onResetTrackVolume,
                     onTuning = soundViewModel::onTuningMoved,
                     onSpeed = soundViewModel::onSpeedMoved,
                     onPreset = soundViewModel::onPresetPressed,
@@ -286,7 +290,7 @@ fun PlayerScreen(
                     onResetSpeed = soundViewModel::onResetSpeed,
                 )
             }
-        SoundDialog(sound, actions, onDismiss = { soundDialogOpen = false })
+        SoundDialog(sound, trackVolume, actions, onDismiss = { soundDialogOpen = false })
     }
     if (menuOpen && track != null) {
         TrackActionsMenu(

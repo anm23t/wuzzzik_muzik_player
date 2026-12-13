@@ -38,7 +38,11 @@
     <string name="player_show_cover">Показать обложку</string>
     <string name="player_open_album">Открыть альбом</string>
     <string name="sound_title">Звук</string>
-    <string name="sound_button">Строй и скорость</string>
+    <string name="sound_button">Звук: громкость трека, строй и скорость</string>
+    <string name="sound_track_volume">Громкость трека</string>
+    <string name="sound_track_volume_value">%1$s дБ</string>
+    <string name="sound_track_volume_hint">Прибавляется к ReplayGain, только для этого трека. Хранится в приложении и резервной копии, не в файле.</string>
+    <string name="sound_reset_track_volume">Вернуть 0 дБ</string>
     <string name="sound_tuning">Строй</string>
     <string name="sound_tuning_value">A4 = %1$d Гц</string>
     <string name="sound_pitch_value">Тон: %1$s полутона</string>

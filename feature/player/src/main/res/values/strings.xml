@@ -37,7 +37,11 @@
     <string name="player_show_cover">Show the cover</string>
     <string name="player_open_album">Open the album</string>
     <string name="sound_title">Sound</string>
-    <string name="sound_button">Tuning and speed</string>
+    <string name="sound_button">Sound: track volume, tuning and speed</string>
+    <string name="sound_track_volume">Track volume</string>
+    <string name="sound_track_volume_value">%1$s dB</string>
+    <string name="sound_track_volume_hint">Added to ReplayGain, for this track only. Kept in the app and the backup, not in the file.</string>
+    <string name="sound_reset_track_volume">Back to 0 dB</string>
     <string name="sound_tuning">Tuning</string>
     <string name="sound_tuning_value">A4 = %1$d Hz</string>
     <string name="sound_pitch_value">Pitch: %1$s semitones</string>

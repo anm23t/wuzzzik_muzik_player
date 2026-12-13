@@ -19,12 +19,14 @@ import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloTheme
 import org.muzzzlo.player.core.model.SoundPreset
 import org.muzzzlo.player.core.model.SoundSettings
+import org.muzzzlo.player.core.model.TrackVolume
 import java.util.Locale
 import kotlin.math.abs
 import org.muzzzlo.player.core.designsystem.R as DesignR
 
 /**
  * The tuning and speed dialog of the big player (task 2.7.2, no mockup, as the choice dialogs 15:111 and 41:894):
+ * first "Track volume" of the current track with its slider and a reset row while it is not 0 dB (task 2.9.4), then
  * the section "Tuning" with its value, the slider, the pitch shift in semitones while there is one (task 2.7.16: a
  * preset shifts the pitch too, which the tuning value alone does not show) and a reset row while it differs from
  * 440 Hz, then "Speed" with its value, the slider, the preset chips and a reset row while it differs from 1.0×.
@@ -32,10 +34,12 @@ import org.muzzzlo.player.core.designsystem.R as DesignR
 @Composable
 internal fun SoundDialog(
     sound: SoundSettings,
+    trackVolume: TrackVolumeUi?,
     actions: SoundActions,
     onDismiss: () -> Unit,
 ) {
     MuzzzloDialog(stringResource(R.string.sound_title), onDismiss) {
+        if (trackVolume != null) TrackVolumeSection(trackVolume, actions)
         val tuningText = stringResource(R.string.sound_tuning_value, sound.tuningHz)
         SoundSection(stringResource(R.string.sound_tuning), tuningText) {
             LevelSlider(
@@ -89,6 +93,35 @@ internal fun SoundDialog(
     }
 }
 
+@Composable
+private fun TrackVolumeSection(
+    volume: TrackVolumeUi,
+    actions: SoundActions,
+) {
+    val valueText = stringResource(R.string.sound_track_volume_value, decibelLabel(volume.tenths))
+    SoundSection(stringResource(R.string.sound_track_volume), valueText) {
+        LevelSlider(
+            value = volume.tenths.toFloat(),
+            range = TrackVolume.MIN_TENTHS.toFloat()..TrackVolume.MAX_TENTHS.toFloat(),
+            onValueChange = actions.onTrackVolume,
+            label = stringResource(R.string.sound_track_volume),
+            valueText = valueText,
+        )
+        Text(
+            text = stringResource(R.string.sound_track_volume_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MuzzzloColors.TextSecondary,
+        )
+        if (volume.tenths != 0) {
+            ActionRow(
+                icon = DesignR.drawable.ic_rotate_ccw,
+                text = stringResource(R.string.sound_reset_track_volume),
+                onClick = actions.onResetTrackVolume,
+            )
+        }
+    }
+}
+
 /** A titled part of the dialog: the name on the left, the current value in the accent on the right. */
 @Composable
 private fun SoundSection(
@@ -122,6 +155,9 @@ internal fun semitoneLabel(tenths: Int): String {
     val value = abs(tenths)
     return String.format(Locale.ROOT, "%s%d.%d", sign, value / TENTHS, value % TENTHS)
 }
+
+/** "+3.5", "−12.0" (with a minus sign), "0.0": decibels from tenths, signed unless 0, one decimal. */
+internal fun decibelLabel(tenths: Int): String = if (tenths == 0) "0.0" else semitoneLabel(tenths)
 
 private const val TENTHS = 10
 

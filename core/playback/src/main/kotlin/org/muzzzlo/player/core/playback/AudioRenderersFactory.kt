@@ -203,5 +203,6 @@ internal fun replayGainStreamOf(
     return ReplayGainStream(
         info = item.replayGainInfo(),
         albumInOrder = playsAlbumInOrder(item.albumId(), previous?.albumId(), next?.albumId()),
+        trackId = item.trackId(),
     )
 }

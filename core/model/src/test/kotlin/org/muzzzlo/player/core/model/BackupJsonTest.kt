@@ -52,6 +52,7 @@ class BackupJsonTest {
                         1_700_000_000_000,
                     ),
                     BackupTrackMark("Plain", emptyList(), 1, null, false),
+                    BackupTrackMark("Quiet", emptyList(), 2, null, false, volumeOffsetTenths = 75),
                 ),
             events =
                 listOf(
@@ -214,6 +215,16 @@ class BackupJsonTest {
                 """{"title":"u","durationMs":1,"favorite":true,"favoritedAt":1700000000000}]}"""
         val marks = BackupJson.decode(text).marks
         assertEquals(listOf(null, 1_700_000_000_000), marks.map { it.favoritedAtMs })
+    }
+
+    @Test
+    fun `a track volume is read back, brought into range, and missing in older backups`() {
+        val text =
+            """{"format":"muzzzlo-backup","schemaVersion":2,"marks":[""" +
+                """{"title":"t","durationMs":1},""" +
+                """{"title":"u","durationMs":1,"volumeOffset":-35},""" +
+                """{"title":"v","durationMs":1,"volumeOffset":900}]}"""
+        assertEquals(listOf(0, -35, 120), BackupJson.decode(text).marks.map { it.volumeOffsetTenths })
     }
 
     @Test

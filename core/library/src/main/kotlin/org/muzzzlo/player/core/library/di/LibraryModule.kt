@@ -25,6 +25,7 @@ import org.muzzzlo.player.core.library.DefaultTrackFileDeletion
 import org.muzzzlo.player.core.library.DefaultTrackFileRenamer
 import org.muzzzlo.player.core.library.DefaultTrackMarksRepository
 import org.muzzzlo.player.core.library.DefaultTrackTagRepository
+import org.muzzzlo.player.core.library.DefaultTrackVolumeRepository
 import org.muzzzlo.player.core.library.MediaStoreTrackFiles
 import org.muzzzlo.player.core.library.TrackFiles
 import org.muzzzlo.player.core.model.AccentRepository
@@ -48,6 +49,7 @@ import org.muzzzlo.player.core.model.TrackFileDeletion
 import org.muzzzlo.player.core.model.TrackFileRenamer
 import org.muzzzlo.player.core.model.TrackMarksRepository
 import org.muzzzlo.player.core.model.TrackTagRepository
+import org.muzzzlo.player.core.model.TrackVolumeRepository
 import javax.inject.Singleton
 
 @Module
@@ -121,6 +123,9 @@ internal abstract class LibraryModule {
     @Binds
     @Singleton
     abstract fun trackMarks(impl: DefaultTrackMarksRepository): TrackMarksRepository
+
+    @Binds
+    abstract fun trackVolume(impl: DefaultTrackVolumeRepository): TrackVolumeRepository
 
     @Binds
     abstract fun maintenance(impl: DefaultLibraryMaintenance): LibraryMaintenance

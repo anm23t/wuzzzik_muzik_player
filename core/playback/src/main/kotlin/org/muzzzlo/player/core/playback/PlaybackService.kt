@@ -31,6 +31,7 @@ import org.muzzzlo.player.core.model.NowPlayingWidget
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SleepTimer
+import org.muzzzlo.player.core.model.TrackVolumeRepository
 import javax.inject.Inject
 
 /**
@@ -46,6 +47,8 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var listenRecorder: ListenRecorder
 
     @Inject lateinit var sleepTimer: SleepTimer
+
+    @Inject lateinit var trackVolumes: TrackVolumeRepository
 
     @Inject lateinit var widget: NowPlayingWidget
 
@@ -92,6 +95,11 @@ class PlaybackService : MediaSessionService() {
                 .map { it.replayGain }
                 .distinctUntilChanged()
                 .collect { replayGain -> renderers.forEach { it.replayGain.settings = replayGain } }
+        }
+        scope.launch {
+            trackVolumes.observeOffsets().distinctUntilChanged().collect { offsets ->
+                renderers.forEach { it.replayGain.volumeOffsets = offsets }
+            }
         }
         val player = CrossfadePlayer(this, renderers.map(::buildDeck), Looper.getMainLooper())
         player.crossfade = initial.crossfade

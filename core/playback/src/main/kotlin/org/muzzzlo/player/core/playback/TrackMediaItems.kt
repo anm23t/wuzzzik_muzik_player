@@ -107,6 +107,9 @@ internal fun MediaItem.crossfadeTrack(): CrossfadeTrack {
     )
 }
 
+/** The track id stored by [toMediaItem]; null for items that were not created by this app. */
+internal fun MediaItem.trackId(): Long? = mediaMetadata.extras?.takeIf { it.containsKey(KEY_ID) }?.getLong(KEY_ID)
+
 /** Album id stored by [toMediaItem]; null for tracks without an album and for other items. */
 internal fun MediaItem.albumId(): Long? = mediaMetadata.extras?.getLong(KEY_ALBUM_ID, ABSENT)?.takeIf { it != ABSENT }
 

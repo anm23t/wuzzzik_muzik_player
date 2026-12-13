@@ -89,8 +89,25 @@ object ReplayGain {
      * The linear factor for a track: 1.0 leaves the sound as it is.
      *
      * @param albumInOrder the track plays as part of its album in order; used by [ReplayGainMode.AUTO].
+     * @param offsetDb the volume of the track set by the user ([TrackVolume]); it applies also with ReplayGain off.
+     *   With clip protection a raise stops where the peak of the track reaches full scale, but never lowers the
+     *   ReplayGain factor itself.
      */
     fun factor(
+        settings: ReplayGainSettings,
+        info: ReplayGainInfo,
+        albumInOrder: Boolean,
+        offsetDb: Float = 0f,
+    ): Float {
+        val base = baseFactor(settings, info, albumInOrder)
+        if (offsetDb == 0f) return base
+        val factor = base * dbToLinear(offsetDb)
+        val peak = info.trackPeak ?: info.albumPeak
+        val limited = settings.clipProtection && offsetDb > 0f && peak != null && peak > 0f
+        return if (limited) minOf(factor, maxOf(base, 1f / checkNotNull(peak))) else factor
+    }
+
+    private fun baseFactor(
         settings: ReplayGainSettings,
         info: ReplayGainInfo,
         albumInOrder: Boolean,

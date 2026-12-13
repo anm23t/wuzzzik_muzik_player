@@ -143,6 +143,12 @@ data class TrackMarksRow(
     @ColumnInfo(name = "is_favorite") val isFavorite: Boolean,
 )
 
+/** The volume of one track set by the user (task 2.9.4). */
+data class TrackVolumeRow(
+    val id: Long,
+    @ColumnInfo(name = "volume_offset_tenths") val volumeOffsetTenths: Int,
+)
+
 @Dao
 interface LibraryDao {
     // ---- reads for the UI ----
@@ -181,6 +187,16 @@ interface LibraryDao {
     suspend fun setRating(
         trackId: Long,
         ratingTenths: Int?,
+    )
+
+    /** Tracks whose volume the user changed (task 2.9.4). */
+    @Query("SELECT id, volume_offset_tenths FROM track WHERE volume_offset_tenths != 0")
+    fun observeVolumeOffsets(): Flow<List<TrackVolumeRow>>
+
+    @Query("UPDATE track SET volume_offset_tenths = :tenths WHERE id = :trackId")
+    suspend fun setVolumeOffset(
+        trackId: Long,
+        tenths: Int,
     )
 
     @Query(

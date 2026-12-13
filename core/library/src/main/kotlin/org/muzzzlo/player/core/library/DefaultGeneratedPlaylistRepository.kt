@@ -49,6 +49,7 @@ import javax.inject.Singleton
  * ([GeneratedSetBuilder]); this class reads their input, stores the result and keeps a set as a playlist.
  */
 @Singleton
+@Suppress("LongParameterList") // Injected by Hilt; each is one source of the sets.
 internal class DefaultGeneratedPlaylistRepository
     @Inject
     constructor(
@@ -57,6 +58,7 @@ internal class DefaultGeneratedPlaylistRepository
         private val library: LibraryDao,
         private val listens: ListenEventDao,
         private val playlists: PlaylistDao,
+        private val coverCopier: SetCoverCopier,
         private val facts: TrackFactsSource,
         private val builder: GeneratedSetBuilder,
         private val clock: Clock,
@@ -195,25 +197,36 @@ internal class DefaultGeneratedPlaylistRepository
             name: String,
         ): SavedSnapshot =
             withContext(dispatchers.io) {
-                database.withTransaction {
-                    val set = checkNotNull(dao.byKind(kind.key)) { "No generated playlist of kind $kind" }
-                    dao.savedPlaylistId(kind.key)?.let { savedId ->
-                        val saved = playlists.observePlaylist(savedId).first()
-                        if (saved != null) return@withTransaction SavedSnapshot(savedId, saved.name)
-                    }
-                    val clean = requireNotNull(PlaylistNames.clean(name)) { "A playlist name must not be blank" }
-                    val taken = playlists.observePlaylists().first().map { it.name }
-                    val entity =
-                        PlaylistEntity(
-                            name = PlaylistNames.numbered(clean, taken),
-                            createdAt = clock.millis(),
-                            coverGradient = set.gradient,
-                        )
-                    val id = playlists.insertPlaylist(entity)
-                    playlists.append(id, dao.trackIds(kind.key))
-                    dao.setSavedPlaylist(kind.key, id)
-                    SavedSnapshot(id, entity.name)
+                val existing = dao.savedPlaylistId(kind.key)
+                val saved = keepSet(kind, name)
+                if (saved.playlistId != existing) {
+                    dao.observe(kind.key).first()?.let { coverCopier.copy(it.coverOf(), saved.playlistId) }
                 }
+                saved
+            }
+
+        private suspend fun keepSet(
+            kind: GeneratedKind,
+            name: String,
+        ): SavedSnapshot =
+            database.withTransaction {
+                val set = checkNotNull(dao.byKind(kind.key)) { "No generated playlist of kind $kind" }
+                dao.savedPlaylistId(kind.key)?.let { savedId ->
+                    val saved = playlists.observePlaylist(savedId).first()
+                    if (saved != null) return@withTransaction SavedSnapshot(savedId, saved.name)
+                }
+                val clean = requireNotNull(PlaylistNames.clean(name)) { "A playlist name must not be blank" }
+                val taken = playlists.observePlaylists().first().map { it.name }
+                val entity =
+                    PlaylistEntity(
+                        name = PlaylistNames.numbered(clean, taken),
+                        createdAt = clock.millis(),
+                        coverGradient = set.gradient,
+                    )
+                val id = playlists.insertPlaylist(entity)
+                playlists.append(id, dao.trackIds(kind.key))
+                dao.setSavedPlaylist(kind.key, id)
+                SavedSnapshot(id, entity.name)
             }
 
         /**
@@ -246,7 +259,7 @@ internal class DefaultGeneratedPlaylistRepository
     }
 
 /** The picture of a stored set: the photo of its artist if it is still there, else its album cover, else none. */
-private fun GeneratedPlaylistRow.coverOf(): GeneratedCover {
+internal fun GeneratedPlaylistRow.coverOf(): GeneratedCover {
     val artistId = coverArtistId
     val albumId = coverAlbumId
     return when {

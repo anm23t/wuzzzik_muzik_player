@@ -4,10 +4,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import org.muzzzlo.player.core.database.dao.LoudnessCountRow
 import org.muzzzlo.player.core.database.dao.LoudnessDao
 import org.muzzzlo.player.core.database.dao.TrackStamps
 import org.muzzzlo.player.core.database.dao.ValidLoudnessRow
@@ -15,6 +17,7 @@ import org.muzzzlo.player.core.database.entity.TrackLoudnessEntity
 import org.muzzzlo.player.core.database.entity.TrackLoudnessFailedEntity
 import org.muzzzlo.player.core.model.DispatcherProvider
 import org.muzzzlo.player.core.model.Loudness
+import org.muzzzlo.player.core.model.LoudnessCounts
 import org.muzzzlo.player.core.model.LoudnessHistogram
 import org.muzzzlo.player.core.model.TrackLoudness
 import java.time.Clock
@@ -39,6 +42,8 @@ class DefaultLoudnessRepositoryTest {
         }
 
         override suspend fun stampsOf(trackId: Long) = TrackStamps(10, 20).takeIf { trackId < 100 }
+
+        override fun observeCounts(version: Int) = flowOf(LoudnessCountRow(measured = 2, untagged = 5))
 
         override fun observeValid(version: Int): Flow<List<ValidLoudnessRow>> = rows
 
@@ -132,6 +137,10 @@ class DefaultLoudnessRepositoryTest {
 
         assertNull(measured().getValue(1).albumGainDb)
     }
+
+    @Test
+    fun `counts come from the database`() =
+        assertEquals(LoudnessCounts(measured = 2, untagged = 5), runBlocking { repository.observeCounts().first() })
 
     @Test
     fun `save keeps the stamps of the track and ignores an unknown one`() {

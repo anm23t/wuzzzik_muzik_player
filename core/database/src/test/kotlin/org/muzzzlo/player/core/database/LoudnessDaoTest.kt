@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.muzzzlo.player.core.database.dao.LoudnessCountRow
 import org.muzzzlo.player.core.database.entity.AlbumEntity
 import org.muzzzlo.player.core.database.entity.TrackEntity
 import org.muzzzlo.player.core.database.entity.TrackLoudnessEntity
@@ -137,6 +138,7 @@ class LoudnessDaoTest {
             dao.markFailedFor(5, VERSION)
 
             assertEquals(listOf(1L, 7L), dao.unmeasuredTrackIds(10, VERSION))
+            assertEquals(LoudnessCountRow(measured = 1, untagged = 4), dao.observeCounts(VERSION).first())
             assertEquals(listOf(1L), dao.unmeasuredTrackIds(1, VERSION))
 
             change(5, "file_size = 101")

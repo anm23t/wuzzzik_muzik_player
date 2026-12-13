@@ -11,6 +11,7 @@ import org.muzzzlo.player.core.database.dao.ValidLoudnessRow
 import org.muzzzlo.player.core.database.entity.TrackLoudnessEntity
 import org.muzzzlo.player.core.model.DispatcherProvider
 import org.muzzzlo.player.core.model.Loudness
+import org.muzzzlo.player.core.model.LoudnessCounts
 import org.muzzzlo.player.core.model.LoudnessHistogram
 import org.muzzzlo.player.core.model.LoudnessRepository
 import org.muzzzlo.player.core.model.ReplayGainInfo
@@ -49,6 +50,11 @@ internal class DefaultLoudnessRepository
 
         override fun observeMeasured(): Flow<Map<Long, ReplayGainInfo>> =
             dao.observeValid(Loudness.ANALYZER_VERSION).map(::measuredOf).flowOn(dispatchers.io)
+
+        override fun observeCounts(): Flow<LoudnessCounts> =
+            dao.observeCounts(Loudness.ANALYZER_VERSION)
+                .map { LoudnessCounts(it.measured, it.untagged) }
+                .flowOn(dispatchers.io)
 
         override suspend fun unmeasuredTrackIds(limit: Int): List<Long> =
             withContext(dispatchers.io) { dao.unmeasuredTrackIds(limit, Loudness.ANALYZER_VERSION) }

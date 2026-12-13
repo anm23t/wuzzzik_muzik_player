@@ -23,6 +23,12 @@ data class ValidLoudnessRow(
     @ColumnInfo(name = "sample_peak") val samplePeak: Float,
 )
 
+/** Present tracks without a gain in their tags, and how many of them have a valid measurement. */
+data class LoudnessCountRow(
+    val measured: Int,
+    val untagged: Int,
+)
+
 /** Condition of a valid row `l` of the track `t`. */
 private const val VALID =
     "l.file_size IS t.file_size AND l.date_modified IS t.date_modified AND l.analyzer_version = :version"
@@ -64,6 +70,13 @@ interface LoudnessDao {
             "JOIN track t ON t.id = l.track_id WHERE t.is_missing = 0 AND $VALID ORDER BY l.track_id",
     )
     fun observeValid(version: Int): Flow<List<ValidLoudnessRow>>
+
+    @Query(
+        "SELECT COUNT(l.track_id) AS measured, COUNT(*) AS untagged FROM track t " +
+            "LEFT JOIN track_loudness l ON l.track_id = t.id AND $VALID " +
+            "WHERE t.is_missing = 0 AND t.rg_track_gain IS NULL AND t.rg_album_gain IS NULL",
+    )
+    fun observeCounts(version: Int): Flow<LoudnessCountRow>
 
     /** Histograms of the measured present tracks of an album. */
     @Query(

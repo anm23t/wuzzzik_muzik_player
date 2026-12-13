@@ -28,9 +28,11 @@ import org.muzzzlo.player.core.model.CoverRepository
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.ListenRecorder
 import org.muzzzlo.player.core.model.LoudnessRepository
+import org.muzzzlo.player.core.model.LoudnessScheduler
 import org.muzzzlo.player.core.model.NonStopSource
 import org.muzzzlo.player.core.model.NowPlayingWidget
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
+import org.muzzzlo.player.core.model.ReplayGainMode
 import org.muzzzlo.player.core.model.SettingsRepository
 import org.muzzzlo.player.core.model.SleepTimer
 import org.muzzzlo.player.core.model.TrackVolumeRepository
@@ -53,6 +55,8 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var trackVolumes: TrackVolumeRepository
 
     @Inject lateinit var loudness: LoudnessRepository
+
+    @Inject lateinit var loudnessScheduler: LoudnessScheduler
 
     @Inject lateinit var nonStopSource: NonStopSource
 
@@ -108,11 +112,6 @@ class PlaybackService : MediaSessionService() {
                 renderers.forEach { it.replayGain.volumeOffsets = offsets }
             }
         }
-        scope.launch {
-            loudness.observeMeasured().distinctUntilChanged().collect { gains ->
-                renderers.forEach { it.replayGain.measuredGains = gains }
-            }
-        }
         val player = CrossfadePlayer(this, renderers.map(::buildDeck), Looper.getMainLooper())
         player.crossfade = initial.crossfade
         scope.launch(Dispatchers.Main) {
@@ -137,6 +136,7 @@ class PlaybackService : MediaSessionService() {
                 applyBehavior(it, player, renderers, resumer)
             }
         }
+        followLoudness(player, renderers, initial.replayGain.mode)
         session = MediaSession.Builder(this, player).setCallback(ResumingCallback(player)).build()
         val mainScope = CoroutineScope(scope.coroutineContext + Dispatchers.Main)
         val nonStop = NonStopDriver(player, nonStopSource, mainScope).also(NonStopDriver::start)
@@ -148,6 +148,25 @@ class PlaybackService : MediaSessionService() {
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) },
         )
+    }
+
+    /** Gives the measured loudness to the decks and asks for the missing ones (tasks 2.10.2 and 2.10.3). */
+    private fun followLoudness(
+        player: CrossfadePlayer,
+        renderers: List<AudioRenderersFactory>,
+        initialMode: ReplayGainMode,
+    ) {
+        val driver = LoudnessDriver(loudnessScheduler).apply { mode = initialMode }
+        player.addListener(driver)
+        scope.launch(Dispatchers.Main) {
+            settings.settings.map { it.replayGain.mode }.distinctUntilChanged().collect { driver.mode = it }
+        }
+        scope.launch(Dispatchers.Main) {
+            loudness.observeMeasured().distinctUntilChanged().collect { gains ->
+                driver.measured = gains.keys
+                renderers.forEach { it.replayGain.measuredGains = gains }
+            }
+        }
     }
 
     private fun applyBehavior(

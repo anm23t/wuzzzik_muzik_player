@@ -31,6 +31,21 @@ enum class TypefacePair {
     /** Monocraft for both, a pixel font. */
     MONOCRAFT,
 
+    /** Onest for both, a plain grotesque. */
+    NEO,
+
+    /** Cormorant Garamond and Literata, a book serif. */
+    ELEGANT,
+
+    /** Oswald and Onest, condensed headings as on a poster. */
+    POSTER,
+
+    /** Dela Gothic One and Golos Text, heavy headings. */
+    HEAVY,
+
+    /** Comfortaa for both, a rounded font. */
+    SOFT,
+
     /** The font of the phone. */
     SYSTEM,
 }
@@ -106,6 +121,38 @@ private val Monocraft =
         Font(R.font.monocraft_bold, FontWeight.Bold),
     )
 
+/** Headings and body text of [TypefacePair.NEO], body text of [TypefacePair.POSTER]: `wght` 100 to 900. */
+private val Onest =
+    FontFamily(
+        variableFont(R.font.onest, FontWeight.Light),
+        variableFont(R.font.onest, FontWeight.Normal),
+        variableFont(R.font.onest, FontWeight.Medium),
+        variableFont(R.font.onest, FontWeight.SemiBold),
+        variableFont(R.font.onest, FontWeight.Bold),
+    )
+
+/** Headings of [TypefacePair.ELEGANT]: a static Bold cut subset to Latin and Cyrillic, as Unbounded. */
+private val CormorantGaramond = FontFamily(Font(R.font.cormorant_garamond_bold, FontWeight.Bold))
+
+/** Headings of [TypefacePair.POSTER]: `wght` 200 to 700, the headings take Bold. */
+private val Oswald = FontFamily(variableFont(R.font.oswald, FontWeight.Bold))
+
+/**
+ * Headings of [TypefacePair.HEAVY]. The font has one very heavy cut; it is declared Bold, the weight of the
+ * headings, so it is not made bolder still.
+ */
+private val DelaGothicOne = FontFamily(Font(R.font.dela_gothic_one, FontWeight.Bold))
+
+/** Headings and body text of [TypefacePair.SOFT]: `wght` 300 to 700. */
+private val Comfortaa =
+    FontFamily(
+        variableFont(R.font.comfortaa, FontWeight.Light),
+        variableFont(R.font.comfortaa, FontWeight.Normal),
+        variableFont(R.font.comfortaa, FontWeight.Medium),
+        variableFont(R.font.comfortaa, FontWeight.SemiBold),
+        variableFont(R.font.comfortaa, FontWeight.Bold),
+    )
+
 /** The heading font of the pair: the roles from `displaySmall` to `titleLarge`. */
 val TypefacePair.headingFamily: FontFamily
     get() =
@@ -115,6 +162,11 @@ val TypefacePair.headingFamily: FontFamily
             TypefacePair.GROTESK -> Unbounded
             TypefacePair.MONO -> JetBrainsMono
             TypefacePair.MONOCRAFT -> Monocraft
+            TypefacePair.NEO -> Onest
+            TypefacePair.ELEGANT -> CormorantGaramond
+            TypefacePair.POSTER -> Oswald
+            TypefacePair.HEAVY -> DelaGothicOne
+            TypefacePair.SOFT -> Comfortaa
             TypefacePair.SYSTEM -> FontFamily.Default
         }
 
@@ -127,6 +179,11 @@ val TypefacePair.bodyFamily: FontFamily
             TypefacePair.GROTESK -> GolosText
             TypefacePair.MONO -> JetBrainsMono
             TypefacePair.MONOCRAFT -> Monocraft
+            TypefacePair.NEO -> Onest
+            TypefacePair.ELEGANT -> Literata
+            TypefacePair.POSTER -> Onest
+            TypefacePair.HEAVY -> GolosText
+            TypefacePair.SOFT -> Comfortaa
             TypefacePair.SYSTEM -> FontFamily.Default
         }
 

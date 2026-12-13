@@ -19,6 +19,11 @@ fun FontPair.typefaces(): TypefacePair =
         FontPair.GROTESK -> TypefacePair.GROTESK
         FontPair.MONO -> TypefacePair.MONO
         FontPair.MONOCRAFT -> TypefacePair.MONOCRAFT
+        FontPair.NEO -> TypefacePair.NEO
+        FontPair.ELEGANT -> TypefacePair.ELEGANT
+        FontPair.POSTER -> TypefacePair.POSTER
+        FontPair.HEAVY -> TypefacePair.HEAVY
+        FontPair.SOFT -> TypefacePair.SOFT
         FontPair.SYSTEM -> TypefacePair.SYSTEM
     }
 
@@ -74,6 +79,11 @@ private fun fontPairName(pair: FontPair): Int =
         FontPair.GROTESK -> R.string.settings_fonts_grotesk
         FontPair.MONO -> R.string.settings_fonts_mono
         FontPair.MONOCRAFT -> R.string.settings_fonts_monocraft
+        FontPair.NEO -> R.string.settings_fonts_neo
+        FontPair.ELEGANT -> R.string.settings_fonts_elegant
+        FontPair.POSTER -> R.string.settings_fonts_poster
+        FontPair.HEAVY -> R.string.settings_fonts_heavy
+        FontPair.SOFT -> R.string.settings_fonts_soft
         FontPair.SYSTEM -> R.string.settings_fonts_system
     }
 
@@ -84,5 +94,10 @@ private fun fontPairHint(pair: FontPair): Int =
         FontPair.GROTESK -> R.string.settings_fonts_grotesk_hint
         FontPair.MONO -> R.string.settings_fonts_mono_hint
         FontPair.MONOCRAFT -> R.string.settings_fonts_monocraft_hint
+        FontPair.NEO -> R.string.settings_fonts_neo_hint
+        FontPair.ELEGANT -> R.string.settings_fonts_elegant_hint
+        FontPair.POSTER -> R.string.settings_fonts_poster_hint
+        FontPair.HEAVY -> R.string.settings_fonts_heavy_hint
+        FontPair.SOFT -> R.string.settings_fonts_soft_hint
         FontPair.SYSTEM -> R.string.settings_fonts_system_hint
     }

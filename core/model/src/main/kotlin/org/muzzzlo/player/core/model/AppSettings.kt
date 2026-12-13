@@ -29,6 +29,11 @@ enum class FontPair {
     GROTESK,
     MONO,
     MONOCRAFT,
+    NEO,
+    ELEGANT,
+    POSTER,
+    HEAVY,
+    SOFT,
     SYSTEM,
 }
 

@@ -31,6 +31,11 @@ the families change.
 | Grotesk | Unbounded | Golos Text | `unbounded_bold.ttf` 293 KB, `golos_text.ttf` variable 180 KB | 138 + 94 KB |
 | Mono | JetBrains Mono | JetBrains Mono | `jetbrains_mono.ttf`, variable, 187 KB | 91 KB |
 | Monocraft | Monocraft | Monocraft | `monocraft.ttf` 108 KB, `monocraft_bold.ttf` 198 KB | 21 + 48 KB |
+| Neo | Onest | Onest | `onest.ttf`, variable, 189 KB | 106 KB |
+| Elegant | Cormorant Garamond | Literata | `cormorant_garamond_bold.ttf` 259 KB | 77 KB |
+| Poster | Oswald | Onest | `oswald.ttf`, variable, 168 KB | 89 KB |
+| Heavy | Dela Gothic One | Golos Text | `dela_gothic_one.ttf` 73 KB | 37 KB |
+| Soft | Comfortaa | Comfortaa | `comfortaa.ttf`, variable, 197 KB | 97 KB |
 | System | font of the phone | font of the phone | none | 0 |
 
 Monocraft was added by the owner in the plan of the task. All fonts are under the SIL Open Font License 1.1 and have
@@ -47,6 +52,11 @@ Cyrillic; the licenses and the sources are in `core/designsystem/fonts`. The pai
 - The summary slides (`SummaryType`) and the names on generated covers (`NamedCover`) stay in Playfair Display and
   Literata whatever the pair: the slides follow the owner's mockups, and a cover is a picture, not the interface
   (assistant's decision).
+- Neo, Elegant, Poster, Heavy and Soft were added on 2026-12-14 (owner's request, five more free fonts, about
+  0.4 MB more in the APK). Cormorant Garamond is used only for headings, so it is a static Bold instance subset to
+  Latin and Cyrillic (1.2 MB → 259 KB), as Unbounded. Dela Gothic One has a single very heavy cut, declared Bold so
+  it is not made bolder; its Japanese glyphs are dropped (2.5 MB → 73 KB). Comfortaa has a Reserved Font Name and is
+  kept unchanged. The new pairs reuse Literata, Golos Text and Onest as body fonts.
 - The setting is in DataStore (`font_pair`) and in the backup (`fontPair`); an unknown value reads as Classic.
 - The row "Fonts" is in the "Interface" group under "Theme"; in its dialog each pair is written in its own fonts:
   the name in the heading font, the names of the fonts under it in the body font (without a mockup, agent's version).

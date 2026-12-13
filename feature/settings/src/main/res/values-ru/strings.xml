@@ -169,6 +169,11 @@
     <string name="settings_fonts_grotesk">Grotesk</string>
     <string name="settings_fonts_mono">Mono</string>
     <string name="settings_fonts_monocraft">Monocraft</string>
+    <string name="settings_fonts_neo">Neo</string>
+    <string name="settings_fonts_elegant">Elegant</string>
+    <string name="settings_fonts_poster">Poster</string>
+    <string name="settings_fonts_heavy">Heavy</string>
+    <string name="settings_fonts_soft">Soft</string>
     <string name="settings_fonts_system">Системный</string>
     <string name="settings_fonts_system_hint">Шрифт телефона</string>
     <string name="settings_animated_background">Живой фон</string>

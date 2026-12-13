@@ -63,6 +63,13 @@ class TypographyTest {
     }
 
     @Test
+    fun `the pairs of version 2_10 reuse the body fonts already in the app`() {
+        assertEquals(Literata, TypefacePair.ELEGANT.bodyFamily)
+        assertEquals(TypefacePair.GROTESK.bodyFamily, TypefacePair.HEAVY.bodyFamily)
+        assertEquals(TypefacePair.NEO.bodyFamily, TypefacePair.POSTER.bodyFamily)
+    }
+
+    @Test
     fun `the summary slides stay in Playfair Display and Literata`() {
         listOf(SummaryType.Hero, SummaryType.Title, SummaryType.Figure).forEach {
             assertEquals(PlayfairDisplay, it.fontFamily)

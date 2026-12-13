@@ -163,12 +163,22 @@
     <string name="settings_fonts_grotesk">Grotesk</string>
     <string name="settings_fonts_mono">Mono</string>
     <string name="settings_fonts_monocraft">Monocraft</string>
+    <string name="settings_fonts_neo">Neo</string>
+    <string name="settings_fonts_elegant">Elegant</string>
+    <string name="settings_fonts_poster">Poster</string>
+    <string name="settings_fonts_heavy">Heavy</string>
+    <string name="settings_fonts_soft">Soft</string>
     <string name="settings_fonts_system">System</string>
     <string name="settings_fonts_classic_hint" translatable="false">Playfair Display · Literata</string>
     <string name="settings_fonts_modern_hint" translatable="false">Manrope</string>
     <string name="settings_fonts_grotesk_hint" translatable="false">Unbounded · Golos Text</string>
     <string name="settings_fonts_mono_hint" translatable="false">JetBrains Mono</string>
     <string name="settings_fonts_monocraft_hint" translatable="false">Monocraft</string>
+    <string name="settings_fonts_neo_hint" translatable="false">Onest</string>
+    <string name="settings_fonts_elegant_hint" translatable="false">Cormorant Garamond · Literata</string>
+    <string name="settings_fonts_poster_hint" translatable="false">Oswald · Onest</string>
+    <string name="settings_fonts_heavy_hint" translatable="false">Dela Gothic One · Golos Text</string>
+    <string name="settings_fonts_soft_hint" translatable="false">Comfortaa</string>
     <string name="settings_fonts_system_hint">The font of the phone</string>
     <string name="settings_animated_background">Animated background</string>
     <string name="settings_approximate_words">Approximate word highlight</string>

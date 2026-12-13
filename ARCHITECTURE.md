@@ -310,7 +310,7 @@ core:playback  core:library core:stats core:tags core:network
 | Интерфейс | Динамический акцент | вкл | 0.5.1 |
 | Интерфейс | Тема: «Window» (рамки) или «Huge» (без рамок, отступ 12 dp) | Window | 1.2.6 |
 | Сеть | Проверка обновлений; теги из MusicBrainz; тексты с lrclib.net. Не в резервной копии, окно согласия у сетевых кнопок (`docs/decisions/019-network-sources.md`) | выкл | 1.1.9, 2.8.7 |
-| Интерфейс | Шрифты: пара заголовков и текста (Classic, Modern, Grotesk, Mono, Monocraft, System), `docs/decisions/017-font-pairs.md` | Classic | 2.8.5 |
+| Интерфейс | Шрифты: пара заголовков и текста (Classic, Modern, Grotesk, Mono, Monocraft, Neo, Elegant, Poster, Heavy, Soft, System), `docs/decisions/017-font-pairs.md` | Classic | 2.8.5 |
 | Интерфейс | Волна вместо полосы прогресса в большом плеере | вкл | 1.2.7 |
 | Интерфейс | Живой фон из цветов обложки (выкл: чёрный фон) | вкл | 2.0.8 |
 

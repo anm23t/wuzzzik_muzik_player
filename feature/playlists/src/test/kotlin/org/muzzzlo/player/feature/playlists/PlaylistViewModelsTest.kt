@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -76,6 +77,35 @@ class PlaylistViewModelsTest {
             assertEquals(listOf(GeneratedKind.ON_REPEAT to "On Repeat"), generated.snapshots)
             assertEquals("On Repeat 2", viewModel.state.value.savedAs)
             viewModel.onSavedMessageDismissed()
+            assertNull(viewModel.state.value.savedAs)
+        }
+
+    @Test
+    fun `a generated set is added once`() =
+        runTest {
+            val set = GeneratedPlaylist(GeneratedKind.ON_REPEAT, 1, gradient = 4, trackCount = 5, createdAtMs = 0)
+            generated.playlists.value = listOf(set)
+            generated.tracks.value = mapOf(GeneratedKind.ON_REPEAT to listOf(b, a))
+            val viewModel = generatedCard(GeneratedKind.ON_REPEAT.key)
+            assertFalse(viewModel.state.value.playlist!!.isSaved)
+
+            viewModel.onAdd("On Repeat")
+            viewModel.onAdd("On Repeat")
+
+            assertEquals(1, generated.snapshots.size)
+            assertTrue(viewModel.state.value.playlist!!.isSaved)
+        }
+
+    @Test
+    fun `a set added before is not added again`() =
+        runTest {
+            val set = GeneratedPlaylist(GeneratedKind.ON_REPEAT, 1, 4, 5, 0, savedPlaylistId = 9)
+            generated.playlists.value = listOf(set)
+            val viewModel = generatedCard(GeneratedKind.ON_REPEAT.key)
+
+            viewModel.onAdd("On Repeat")
+
+            assertTrue(generated.snapshots.isEmpty())
             assertNull(viewModel.state.value.savedAs)
         }
 

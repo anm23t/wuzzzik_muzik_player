@@ -214,6 +214,8 @@ object CoverGradients {
  *   null when nothing from it was played yet.
  * @property cover the picture chosen when the set was built (task 2.7.11); [gradient] is drawn when it is
  *   [GeneratedCover.Gradient].
+ * @property savedPlaylistId the playlist "Add" made from this set while it is still there (task 2.9.1); null
+ *   before "Add".
  */
 data class GeneratedPlaylist(
     val kind: GeneratedKind,
@@ -224,7 +226,11 @@ data class GeneratedPlaylist(
     val lastStartedAtMs: Long? = null,
     val period: CalendarPeriod? = null,
     val cover: GeneratedCover = GeneratedCover.Gradient,
+    val savedPlaylistId: Long? = null,
 ) {
+    /** "Add" was done for this set and its playlist is still there: the button is off. */
+    val isSaved: Boolean get() = savedPlaylistId != null
+
     /** The photo path when the set is covered by an artist's photo. */
     val coverPhotoPath: String? get() = (cover as? GeneratedCover.Artist)?.photoPath
 
@@ -257,7 +263,8 @@ interface GeneratedPlaylistRepository {
 
     /**
      * Keeps today's set of [kind] as a playlist of the user named [name], numbered when the name is taken
-     * ([PlaylistNames.numbered]), with the gradient of the set as its cover.
+     * ([PlaylistNames.numbered]), with the gradient of the set as its cover. A set is kept once (task 2.9.1): while
+     * the playlist made from it is there, the call returns that playlist and makes nothing new.
      */
     suspend fun saveSnapshot(
         kind: GeneratedKind,

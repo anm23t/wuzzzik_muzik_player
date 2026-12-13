@@ -23,11 +23,14 @@ data class GeneratedPlaylistRow(
     @ColumnInfo(name = "cover_artist_id") val coverArtistId: Long? = null,
     @ColumnInfo(name = "cover_artist_photo") val coverArtistPhoto: String? = null,
     @ColumnInfo(name = "cover_album_id") val coverAlbumId: Long? = null,
+    /** The playlist "Add" made from the set, only while that playlist is still there (task 2.9.1). */
+    @ColumnInfo(name = "saved_playlist_id") val savedPlaylistId: Long? = null,
 )
 
 private const val GENERATED_ROWS =
     "SELECT g.id, g.kind, g.day, g.gradient, g.created_at, g.period, g.cover_artist_id, " +
         "ca.photo_uri AS cover_artist_photo, g.cover_album_id, " +
+        "(SELECT p.id FROM playlist p WHERE p.id = g.saved_playlist_id) AS saved_playlist_id, " +
         "(SELECT COUNT(*) FROM generated_playlist_track gt JOIN track t ON t.id = gt.track_id AND t.is_missing = 0 " +
         "WHERE gt.generated_id = g.id) AS track_count, " +
         "(SELECT MAX(e.started_at) FROM listen_event e " +
@@ -61,6 +64,21 @@ interface GeneratedPlaylistDao {
             "JOIN track t ON t.id = gt.track_id AND t.is_missing = 0 WHERE g.kind = :kind ORDER BY gt.position",
     )
     suspend fun trackIds(kind: String): List<Long>
+
+    /**
+     * The playlist "Add" made from the set of [kind], only while it is still there; null before "Add" or after the
+     * user deleted it.
+     */
+    @Query(
+        "SELECT p.id FROM generated_playlist g JOIN playlist p ON p.id = g.saved_playlist_id WHERE g.kind = :kind",
+    )
+    suspend fun savedPlaylistId(kind: String): Long?
+
+    @Query("UPDATE generated_playlist SET saved_playlist_id = :playlistId WHERE kind = :kind")
+    suspend fun setSavedPlaylist(
+        kind: String,
+        playlistId: Long,
+    )
 
     @Query("DELETE FROM generated_playlist WHERE kind = :kind")
     suspend fun deleteKind(kind: String)

@@ -38,6 +38,7 @@ const val GENERATED_KIND_ARG = "generatedKind"
  * @property kind null for an unknown key in the route.
  * @property playlist today's set; null while it is not built or not shown.
  * @property savedAs the name the playlist got from "Add", shown once; null otherwise.
+ * @property isSaving "Add" is running: the button is off at once, before the set knows its playlist (task 2.9.1).
  */
 data class GeneratedPlaylistUiState(
     val kind: GeneratedKind? = null,
@@ -46,6 +47,7 @@ data class GeneratedPlaylistUiState(
     val currentTrackId: Long? = null,
     val isLoaded: Boolean = false,
     val savedAs: String? = null,
+    val isSaving: Boolean = false,
 )
 
 /**
@@ -65,6 +67,7 @@ class GeneratedPlaylistViewModel
     ) : ViewModel() {
         private val kind: GeneratedKind? = GeneratedKind.fromKey(savedState[GENERATED_KIND_ARG])
         private val savedAs = MutableStateFlow<String?>(null)
+        private val isSaving = MutableStateFlow(false)
 
         val state: StateFlow<GeneratedPlaylistUiState> =
             combine(
@@ -72,8 +75,9 @@ class GeneratedPlaylistViewModel
                 kind?.let(generated::observeTracks) ?: flowOf(emptyList()),
                 player.state.map { it.currentTrack?.id }.distinctUntilChanged(),
                 savedAs,
-            ) { playlist, tracks, current, saved ->
-                GeneratedPlaylistUiState(kind, playlist, tracks, current, isLoaded = true, savedAs = saved)
+                isSaving,
+            ) { playlist, tracks, current, saved, saving ->
+                GeneratedPlaylistUiState(kind, playlist, tracks, current, true, saved, saving)
             }.stateIn(this, GeneratedPlaylistUiState(kind))
 
         fun onPlay() = onTrackClicked(0)
@@ -83,10 +87,20 @@ class GeneratedPlaylistViewModel
             if (index in tracks.indices) player.play(tracks, index, generatedKind = kind?.key)
         }
 
-        /** "Add": [name] is the localized name of the kind; a taken name gets a number. */
+        /**
+         * "Add": [name] is the localized name of the kind; a taken name gets a number. A set is kept once: taps
+         * while it is saved or after it are ignored (task 2.9.1).
+         */
         fun onAdd(name: String) {
             val kind = kind ?: return
-            viewModelScope.launch { savedAs.value = generated.saveSnapshot(kind, name).name }
+            if (state.value.playlist?.isSaved == true || !isSaving.compareAndSet(false, true)) return
+            viewModelScope.launch {
+                try {
+                    savedAs.value = generated.saveSnapshot(kind, name).name
+                } finally {
+                    isSaving.value = false
+                }
+            }
         }
 
         fun onSavedMessageDismissed() = savedAs.update { null }

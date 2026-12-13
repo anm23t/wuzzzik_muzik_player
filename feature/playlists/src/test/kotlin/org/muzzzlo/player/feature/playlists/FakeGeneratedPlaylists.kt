@@ -9,7 +9,7 @@ import org.muzzzlo.player.core.model.GeneratedPlaylistRepository
 import org.muzzzlo.player.core.model.SavedSnapshot
 import org.muzzzlo.player.core.model.Track
 
-/** Generated playlists kept in memory; [ensured] counts the calls of [ensureToday]. */
+/** Generated playlists kept in memory; [ensured] counts the calls of [ensureToday], "Add" marks the set saved. */
 class FakeGeneratedPlaylists : GeneratedPlaylistRepository {
     val playlists = MutableStateFlow<List<GeneratedPlaylist>>(emptyList())
     val tracks = MutableStateFlow<Map<GeneratedKind, List<Track>>>(emptyMap())
@@ -33,6 +33,8 @@ class FakeGeneratedPlaylists : GeneratedPlaylistRepository {
         name: String,
     ): SavedSnapshot {
         snapshots += kind to name
-        return SavedSnapshot(playlistId = snapshots.size.toLong(), name = "$name 2")
+        val id = snapshots.size.toLong()
+        playlists.value = playlists.value.map { if (it.kind == kind) it.copy(savedPlaylistId = id) else it }
+        return SavedSnapshot(playlistId = id, name = "$name 2")
     }
 }

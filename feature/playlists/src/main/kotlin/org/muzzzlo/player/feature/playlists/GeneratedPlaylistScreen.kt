@@ -91,6 +91,7 @@ fun GeneratedPlaylistScreen(
             onPlay = viewModel::onPlay,
             gradient = playlist.gradient,
             onAdd = { viewModel.onAdd(name) },
+            isAdded = playlist.isSaved || state.isSaving,
             namedCover = generatedCoverSource(playlist.coverPhotoPath, playlist.coverAlbumId, playlist.gradient),
         )
         ContentWithMiniPlayer(miniPlayer) {

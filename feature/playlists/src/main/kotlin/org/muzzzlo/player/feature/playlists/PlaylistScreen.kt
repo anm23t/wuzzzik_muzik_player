@@ -221,6 +221,7 @@ private fun CoverMenu(
  * @param coverPath the picture the user picked; null shows the [gradient] or else the cover of the first track.
  * @param gradient the gradient cover of a generated or kept generated playlist (task 2.5.7).
  * @param onAdd the "Add" button of a generated playlist (task 2.5.7): keeps it as a playlist of the user.
+ * @param isAdded the set is kept already (task 2.9.1): the button says "Added" and is off.
  * @param onCoverLongPress a long press on the cover (change it); null for a playlist whose cover cannot be changed.
  * @param onEditDone the "Done" button of the edit-order mode; when set, it takes the place of the pencil and "Play".
  */
@@ -235,6 +236,7 @@ internal fun PlaylistHeader(
     coverPath: String? = null,
     gradient: Int? = null,
     onAdd: (() -> Unit)? = null,
+    isAdded: Boolean = false,
     onCoverLongPress: (() -> Unit)? = null,
     onEditDone: (() -> Unit)? = null,
     namedCover: CoverSource? = null,
@@ -307,7 +309,12 @@ internal fun PlaylistHeader(
             Spacer(Modifier.size(MuzzzloDimens.ItemGap))
         }
         if (onAdd != null && trackCount > 0) {
-            PillButton(text = stringResource(R.string.generated_add), onClick = onAdd, icon = DesignR.drawable.ic_plus)
+            PillButton(
+                text = stringResource(if (isAdded) R.string.generated_added_button else R.string.generated_add),
+                onClick = onAdd,
+                icon = if (isAdded) null else DesignR.drawable.ic_plus,
+                enabled = !isAdded,
+            )
             Spacer(Modifier.size(MuzzzloDimens.ItemGap))
         }
         if (trackCount > 0 && onEditDone == null) {

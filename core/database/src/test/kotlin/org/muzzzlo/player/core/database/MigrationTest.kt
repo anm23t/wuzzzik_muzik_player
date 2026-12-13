@@ -446,6 +446,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `migration 20 to 21 adds the saved playlist of generated sets`() {
+        helper.createDatabase(DB_NAME, 20).use { db ->
+            db.execSQL(
+                "INSERT INTO generated_playlist (kind, day, gradient, created_at) VALUES ('onRepeat', 20000, 0, 1)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 21, true, MIGRATION_20_21).use { db ->
+            db.query("SELECT kind, saved_playlist_id FROM generated_playlist").use {
+                it.moveToFirst()
+                assertEquals("onRepeat", it.getString(0))
+                assertTrue(it.isNull(1))
+            }
+            db.execSQL("UPDATE generated_playlist SET saved_playlist_id = 7 WHERE kind = 'onRepeat'")
+            db.query("SELECT saved_playlist_id FROM generated_playlist").use {
+                it.moveToFirst()
+                assertEquals(7, it.getLong(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

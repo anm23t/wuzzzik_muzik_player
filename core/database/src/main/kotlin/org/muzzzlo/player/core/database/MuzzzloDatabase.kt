@@ -47,7 +47,7 @@ import org.muzzzlo.player.core.model.AppSettings
         GeneratedPlaylistTrackEntity::class,
         DismissedDuplicateEntity::class,
     ],
-    version = 20,
+    version = 21,
     exportSchema = true,
 )
 abstract class MuzzzloDatabase : RoomDatabase() {

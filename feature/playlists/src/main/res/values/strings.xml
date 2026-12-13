@@ -51,6 +51,7 @@
     <string name="playlist_file_error_title">File error</string>
     <string name="playlist_file_error">The file could not be opened or written. Try another file or folder.</string>
     <string name="generated_add">Add</string>
+    <string name="generated_added_button">Added</string>
     <string name="generated_added_title">Added to playlists</string>
     <string name="generated_added">Today\'s set is kept as the playlist “%1$s”.</string>
     <string name="smart_create_title">Create</string>

@@ -334,6 +334,8 @@ data class GeneratedPlaylistEntity(
     @ColumnInfo(name = "cover_artist_id") val coverArtistId: Long? = null,
     /** Album whose cover is the cover of the set (task 2.7.11, schema 20); null when it has none. */
     @ColumnInfo(name = "cover_album_id") val coverAlbumId: Long? = null,
+    /** Playlist of the user that "Add" made from this set (task 2.9.1, schema 21); null before "Add". */
+    @ColumnInfo(name = "saved_playlist_id") val savedPlaylistId: Long? = null,
 )
 
 /** A track of a generated set at [position] (0 first). */

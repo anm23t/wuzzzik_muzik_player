@@ -281,3 +281,14 @@ val MIGRATION_19_20 =
             db.execSQL("UPDATE `generated_playlist` SET `day` = 0 WHERE `period` IS NULL")
         }
     }
+
+/**
+ * 20 to 21 (task 2.9.1): the playlist "Add" made from a generated set, so the set is added once. Sets saved before
+ * stay unmarked.
+ */
+val MIGRATION_20_21 =
+    object : Migration(20, 21) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `generated_playlist` ADD COLUMN `saved_playlist_id` INTEGER")
+        }
+    }

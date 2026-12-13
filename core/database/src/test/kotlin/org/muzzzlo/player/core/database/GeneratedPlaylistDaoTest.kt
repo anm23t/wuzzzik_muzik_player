@@ -147,6 +147,29 @@ class GeneratedPlaylistDaoTest {
         }
 
     @Test
+    fun `the saved playlist of a set counts only while it is there and goes with a new set`() =
+        runBlocking {
+            val dao = db.generatedPlaylistDao()
+            track(1)
+            dao.replace(set("onRepeat"), listOf(1))
+            assertNull(dao.savedPlaylistId("onRepeat"))
+
+            val id = db.playlistDao().insertPlaylist(PlaylistEntity(name = "On Repeat", createdAt = 1))
+            dao.setSavedPlaylist("onRepeat", id)
+            assertEquals(id, dao.savedPlaylistId("onRepeat"))
+            assertEquals(id, dao.observe("onRepeat").first()?.savedPlaylistId)
+
+            db.playlistDao().deletePlaylist(id)
+            assertNull(dao.savedPlaylistId("onRepeat"))
+            assertNull(dao.observe("onRepeat").first()?.savedPlaylistId)
+
+            val again = db.playlistDao().insertPlaylist(PlaylistEntity(name = "On Repeat", createdAt = 2))
+            dao.setSavedPlaylist("onRepeat", again)
+            dao.replace(set("onRepeat", day = 101), listOf(1))
+            assertNull(dao.savedPlaylistId("onRepeat"))
+        }
+
+    @Test
     fun `the daily mix reads counted listens oldest first with their source`() =
         runBlocking {
             track(1)

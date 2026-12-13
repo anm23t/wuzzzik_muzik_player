@@ -59,6 +59,7 @@
     <string name="playlist_file_error_title">Ошибка файла</string>
     <string name="playlist_file_error">Файл не удалось открыть или записать. Попробуйте другой файл или папку.</string>
     <string name="generated_add">Добавить</string>
+    <string name="generated_added_button">Добавлено</string>
     <string name="generated_added_title">Добавлено в плейлисты</string>
     <string name="generated_added">Сегодняшний набор сохранён как плейлист «%1$s».</string>
     <string name="smart_create_title">Создать</string>

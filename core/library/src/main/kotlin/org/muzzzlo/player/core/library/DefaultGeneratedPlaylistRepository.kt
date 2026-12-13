@@ -197,6 +197,10 @@ internal class DefaultGeneratedPlaylistRepository
             withContext(dispatchers.io) {
                 database.withTransaction {
                     val set = checkNotNull(dao.byKind(kind.key)) { "No generated playlist of kind $kind" }
+                    dao.savedPlaylistId(kind.key)?.let { savedId ->
+                        val saved = playlists.observePlaylist(savedId).first()
+                        if (saved != null) return@withTransaction SavedSnapshot(savedId, saved.name)
+                    }
                     val clean = requireNotNull(PlaylistNames.clean(name)) { "A playlist name must not be blank" }
                     val taken = playlists.observePlaylists().first().map { it.name }
                     val entity =
@@ -207,6 +211,7 @@ internal class DefaultGeneratedPlaylistRepository
                         )
                     val id = playlists.insertPlaylist(entity)
                     playlists.append(id, dao.trackIds(kind.key))
+                    dao.setSavedPlaylist(kind.key, id)
                     SavedSnapshot(id, entity.name)
                 }
             }
@@ -235,6 +240,7 @@ internal class DefaultGeneratedPlaylistRepository
                     lastStartedAt,
                     CalendarPeriod.fromKey(period),
                     coverOf(),
+                    savedPlaylistId,
                 )
             }
     }

@@ -122,7 +122,8 @@ class TagEditorViewModel
         onlineSources: OnlineSourceSwitches,
         savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val trackId: Long = checkNotNull(savedState[TRACK_ID_ARG])
+        /** The edited track. */
+        val trackId: Long = checkNotNull(savedState[TRACK_ID_ARG])
         private val mutableState = MutableStateFlow(TagEditorState())
         val state: StateFlow<TagEditorState> = mutableState.asStateFlow()
 

@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -96,7 +97,13 @@ fun TagEditorScreen(
                         canUndo = state.canUndoMusicBrainz,
                         lookup = viewModel.musicBrainz,
                     )
-                    TagFields(draft, state.errors, viewModel::onDraftChange, viewModel::onFindLyrics)
+                    TagFields(
+                        draft,
+                        state.errors,
+                        viewModel::onDraftChange,
+                        viewModel::onFindLyrics,
+                        rememberSyncLyrics(viewModel.trackId),
+                    )
                 }
                 PillButton(
                     text = stringResource(if (state.writing) R.string.tag_editor_saving else R.string.tag_editor_save),
@@ -233,6 +240,7 @@ private fun TagFields(
     errors: Map<TagField, FieldError>,
     onChange: (TagDraft) -> Unit,
     onFindLyrics: () -> Unit,
+    onSyncLyrics: (() -> Unit)?,
 ) {
     TagTextField(stringResource(R.string.tag_editor_field_title), draft.title, { onChange(draft.copy(title = it)) })
     ValueListField(
@@ -293,12 +301,23 @@ private fun TagFields(
         onValueChange = { onChange(draft.copy(lyrics = it)) },
         singleLine = false,
     )
-    PillButton(
-        text = stringResource(R.string.tag_editor_lyrics_find),
-        onClick = onFindLyrics,
-        icon = DesignR.drawable.ic_search,
-        enabled = draft.title.isNotBlank(),
-    )
+    // "Sync lyrics" next to "Find lyrics online" (task 2.9.8): it left the track menu.
+    Row(horizontalArrangement = Arrangement.spacedBy(MuzzzloDimens.ItemGap)) {
+        PillButton(
+            text = stringResource(R.string.tag_editor_lyrics_find),
+            onClick = onFindLyrics,
+            icon = DesignR.drawable.ic_search,
+            enabled = draft.title.isNotBlank(),
+        )
+        if (onSyncLyrics != null) {
+            PillButton(
+                text = stringResource(DesignR.string.track_action_sync_lyrics),
+                onClick = onSyncLyrics,
+                icon = DesignR.drawable.ic_text,
+                enabled = draft.lyrics.isNotBlank(),
+            )
+        }
+    }
 }
 
 /** Number and total side by side; the error of the pair goes under the number. */

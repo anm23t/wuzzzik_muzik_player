@@ -34,7 +34,6 @@ import org.muzzzlo.player.core.designsystem.component.ChoiceChip
 import org.muzzzlo.player.core.designsystem.component.MuzzzloDialog
 import org.muzzzlo.player.core.designsystem.component.PillButton
 import org.muzzzlo.player.core.designsystem.component.RoundIconButton
-import org.muzzzlo.player.core.designsystem.component.RoundIconButtonSize
 import org.muzzzlo.player.core.designsystem.component.ScreenFrame
 import org.muzzzlo.player.core.designsystem.component.StepperRow
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloColors
@@ -282,22 +281,8 @@ private fun SyncControls(
             onClick = viewModel::onUndo,
             enabled = draft.canUndo,
         )
-        RoundIconButton(
-            icon = DesignR.drawable.ic_skip_back,
-            contentDescription = stringResource(R.string.sync_rewind),
-            onClick = viewModel::onRewind,
-            enabled = state.playingThisTrack,
-        )
-        val playing = state.playingThisTrack && state.playback.isPlaying
-        RoundIconButton(
-            icon = if (playing) DesignR.drawable.ic_pause else DesignR.drawable.ic_play,
-            contentDescription = stringResource(if (playing) R.string.sync_pause else R.string.sync_play),
-            onClick = viewModel::onPlayPause,
-            size = RoundIconButtonSize.Large,
-            accented = true,
-            enabled = state.playingThisTrack,
-        )
     }
+    SyncTransport(state, viewModel)
     PillButton(
         text = stringResource(R.string.sync_tap),
         onClick = viewModel::onTap,

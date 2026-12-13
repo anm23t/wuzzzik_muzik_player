@@ -45,6 +45,8 @@ import org.muzzzlo.player.core.model.Track
 import org.muzzzlo.player.core.model.TrackLyrics
 import org.muzzzlo.player.core.model.TrackTagRepository
 import org.muzzzlo.player.core.model.TrackTags
+import org.muzzzlo.player.core.model.WaveformPeaks
+import org.muzzzlo.player.core.model.WaveformRepository
 import org.muzzzlo.player.core.tags.WritePermissionRequest
 
 /** The lyrics in these tests are made up for them. */
@@ -60,6 +62,7 @@ class LyricsSyncViewModelTest {
     private val grantedFolders = mutableListOf<String>()
     private var lyrics: TrackLyrics? = TrackLyrics(Lyrics.Plain("One\nTwo"), LyricsSource.TAG)
     private var now = 0L
+    private val peaks = WaveformPeaks(floatArrayOf(0.2f, 0.8f))
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -76,6 +79,12 @@ class LyricsSyncViewModelTest {
             files = FakeFiles(),
             permissions = { WritePermissionRequest.RuntimePermission("write") },
             clock = { now },
+            waveforms =
+                object : WaveformRepository {
+                    override suspend fun peaks(track: Track): WaveformPeaks = peaks
+
+                    override suspend fun forget(track: Track) = Unit
+                },
             savedState = SavedStateHandle(mapOf(TRACK_ID_ARG to TRACK_ID)),
         )
 
@@ -288,14 +297,23 @@ class LyricsSyncViewModelTest {
     }
 
     @Test
+    fun `forward moves by three seconds and stops at the end, and the waveform comes with the track`() {
+        val vm = build()
+        assertEquals(peaks, vm.state.value.peaks)
+        player.state.value = PlayerState(currentTrack = track, positionMs = 10_000, durationMs = 12_000)
+        vm.onSkip(forward = true)
+        assertEquals(listOf(12_000L), player.seeks)
+    }
+
+    @Test
     fun `the controls work only while the player plays the track of the screen`() {
         player.state.value = PlayerState(currentTrack = other, positionMs = 50_000)
         val vm = build()
 
-        vm.onRewind()
+        vm.onSkip(forward = false)
         assertEquals(emptyList<Long>(), player.seeks)
         playAt(10_000)
-        vm.onRewind()
+        vm.onSkip(forward = false)
         assertEquals(listOf(7_000L), player.seeks)
     }
 

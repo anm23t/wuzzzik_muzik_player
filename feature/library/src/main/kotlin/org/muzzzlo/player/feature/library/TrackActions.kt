@@ -15,7 +15,6 @@ internal fun PlayerController.onTrackAction(
         TrackAction.PlayNext -> playNext(track)
         TrackAction.AddToQueue -> addToQueue(track)
         TrackAction.GoToAlbum, TrackAction.EditTags, TrackAction.GoToArtist, TrackAction.Share,
-        TrackAction.SyncLyrics,
         -> Unit
         // The app deletes the file through LocalTrackDeleter.
         TrackAction.DeleteFile -> Unit

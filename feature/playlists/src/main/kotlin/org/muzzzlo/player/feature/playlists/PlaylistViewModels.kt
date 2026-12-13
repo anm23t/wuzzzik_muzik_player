@@ -217,7 +217,6 @@ class AutoPlaylistViewModel
                 TrackAction.AddToFavorites,
                 TrackAction.Rate,
                 TrackAction.EditTags,
-                TrackAction.SyncLyrics,
                 TrackAction.Share,
                 TrackAction.DeleteFile,
                 -> Unit
@@ -367,7 +366,6 @@ class PlaylistViewModel
                 TrackAction.AddToFavorites,
                 TrackAction.Rate,
                 TrackAction.EditTags,
-                TrackAction.SyncLyrics,
                 TrackAction.Share,
                 TrackAction.DeleteFile,
                 -> Unit

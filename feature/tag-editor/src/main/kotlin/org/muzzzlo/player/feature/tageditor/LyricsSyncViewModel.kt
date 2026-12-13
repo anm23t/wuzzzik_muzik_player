@@ -24,6 +24,8 @@ import org.muzzzlo.player.core.model.SyncDraft
 import org.muzzzlo.player.core.model.TagWriteResult
 import org.muzzzlo.player.core.model.Track
 import org.muzzzlo.player.core.model.TrackTagRepository
+import org.muzzzlo.player.core.model.WaveformPeaks
+import org.muzzzlo.player.core.model.WaveformRepository
 import org.muzzzlo.player.core.tags.WritePermissionRequest
 import java.util.Locale
 import javax.inject.Inject
@@ -76,6 +78,8 @@ data class LyricsSyncState(
     val dialog: SyncDialog? = null,
     val permissionRequest: WritePermissionRequest? = null,
     val done: Boolean = false,
+    /** The waveform of the track, to find a moment by eye (task 2.9.9); null while decoding or for a failed file. */
+    val peaks: WaveformPeaks? = null,
 ) {
     val isLoading: Boolean get() = draft == null && !noLyrics
 
@@ -103,6 +107,7 @@ class LyricsSyncViewModel
         files: LyricsFileStore,
         private val permissions: WritePermissions,
         private val clock: SyncClock,
+        private val waveforms: WaveformRepository,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val trackId: Long = checkNotNull(savedState[TRACK_ID_ARG])
@@ -151,6 +156,8 @@ class LyricsSyncViewModel
                 )
             }
             takeOverPlayer(found)
+            val peaks = waveforms.peaks(found)
+            mutableState.update { it.copy(peaks = peaks) }
         }
 
         private fun takeOverPlayer(found: Track) {
@@ -190,9 +197,13 @@ class LyricsSyncViewModel
             if (mutableState.value.playingThisTrack) player.togglePlayPause()
         }
 
-        /** Back by [REWIND_MS], not before the start. */
-        fun onRewind() {
-            if (mutableState.value.playingThisTrack) player.seekTo((positionNow() - REWIND_MS).coerceAtLeast(0))
+        /** Back or [forward] by [REWIND_MS], within the track (forward: task 2.9.9). */
+        fun onSkip(forward: Boolean) {
+            val state = mutableState.value
+            if (!state.playingThisTrack) return
+            val end = state.playback.durationMs.takeIf { it > 0 } ?: Long.MAX_VALUE
+            val target = positionNow() + if (forward) REWIND_MS else -REWIND_MS
+            player.seekTo(target.coerceIn(0, end))
         }
 
         /** A tap on a line in the preview plays from it. */

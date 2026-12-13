@@ -39,12 +39,6 @@ enum class TrackAction(
     /** Opens the system share sheet; [TrackActionsMenu] does it itself when it knows the track's address. */
     Share(R.drawable.ic_share, R.string.track_action_share),
 
-    /**
-     * Opens the screen of manual lyrics sync through [LocalLyricsSync] (task 2.7.7); shown only for a track with
-     * lyrics. The ViewModel has nothing to do.
-     */
-    SyncLyrics(R.drawable.ic_text, R.string.track_action_sync_lyrics),
-
     /** Opens the tag editor. */
     EditTags(R.drawable.ic_pencil, R.string.track_action_edit_tags),
 

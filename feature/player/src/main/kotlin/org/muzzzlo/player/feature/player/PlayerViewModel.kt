@@ -73,7 +73,6 @@ class PlayerViewModel
                 TrackAction.PlayNext -> player.playNext(track)
                 TrackAction.AddToQueue -> player.addToQueue(track)
                 TrackAction.GoToAlbum, TrackAction.EditTags, TrackAction.GoToArtist, TrackAction.Share,
-                TrackAction.SyncLyrics,
                 -> Unit
                 TrackAction.AddToPlaylist, TrackAction.RemoveFromPlaylist -> Unit
                 // The app deletes the file through LocalTrackDeleter.

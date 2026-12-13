@@ -63,6 +63,8 @@ data class StoredSort(
  * @property dynamicAccent the accent follows the cover of the playing track; off means always the default red.
  * @property gapless the encoder delay and padding of MP3, M4A and similar files are cut off, so albums play without
  *   a pause between tracks; off for files where this causes clicks or cut-off sound.
+ * @property nonStop when the queue ends and repeat is off, tracks in the spirit of what played are added
+ *   ([NonStop], task 2.9.5).
  * @property replayGain loudness levelling by ReplayGain tags.
  * @property crossfade overlap of the end of a track with the start of the next one.
  * @property playbackBehavior audio focus, headset and silence handling.
@@ -96,6 +98,7 @@ data class AppSettings(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val dynamicAccent: Boolean = true,
     val gapless: Boolean = true,
+    val nonStop: Boolean = false,
     val replayGain: ReplayGainSettings = ReplayGainSettings(),
     val crossfade: CrossfadeSettings = CrossfadeSettings(),
     val playbackBehavior: PlaybackBehaviorSettings = PlaybackBehaviorSettings(),
@@ -167,6 +170,8 @@ interface SettingsRepository {
     suspend fun setDynamicAccent(enabled: Boolean)
 
     suspend fun setGapless(enabled: Boolean)
+
+    suspend fun setNonStop(enabled: Boolean)
 
     /** Stores [settings] with their decibel values clamped ([ReplayGainSettings.clamped]). */
     suspend fun setReplayGain(settings: ReplayGainSettings)

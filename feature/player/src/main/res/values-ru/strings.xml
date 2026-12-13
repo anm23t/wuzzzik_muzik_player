@@ -17,6 +17,9 @@
     <string name="queue_empty">Очередь пуста</string>
     <string name="queue_remove">Убрать из очереди</string>
     <string name="queue_reorder">Перетащить</string>
+    <string name="queue_non_stop">Non-stop</string>
+    <string name="queue_non_stop_hint">Когда очередь закончится, будут играть похожие треки.</string>
+    <string name="queue_non_stop_artists">Non-stop · %1$s</string>
     <string name="player_problem_missing">Файл не найден или не открывается</string>
     <string name="player_problem_unsupported">Этот формат не поддерживается на устройстве</string>
     <string name="player_problem_other">Этот трек не удаётся воспроизвести</string>

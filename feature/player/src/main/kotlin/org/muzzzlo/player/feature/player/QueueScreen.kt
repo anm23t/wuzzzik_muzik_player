@@ -43,6 +43,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.muzzzlo.player.core.designsystem.component.CoverImage
 import org.muzzzlo.player.core.designsystem.component.CoverSource
+import org.muzzzlo.player.core.designsystem.component.SwitchRow
 import org.muzzzlo.player.core.designsystem.component.TrackAction
 import org.muzzzlo.player.core.designsystem.component.TrackActionsMenu
 import org.muzzzlo.player.core.designsystem.gesture.rememberReorderState
@@ -50,6 +51,7 @@ import org.muzzzlo.player.core.designsystem.gesture.reorderHandle
 import org.muzzzlo.player.core.designsystem.gesture.reorderableItem
 import org.muzzzlo.player.core.designsystem.gesture.stableKeys
 import org.muzzzlo.player.core.designsystem.theme.MuzzzloDimens
+import org.muzzzlo.player.core.model.PlayerState
 import org.muzzzlo.player.core.model.Track
 import org.muzzzlo.player.core.designsystem.R as DesignR
 
@@ -58,7 +60,8 @@ private val RowHeight = 64.dp
 /**
  * Playback queue: tap to jump, long press for the track menu (no "more" button, to keep the row free; task 1.2.3),
  * drag the handle to reorder, cross to remove. Every track shows its own cover on the left, as in the "Songs" lists:
- * a queue mixes albums (task 1.1.3).
+ * a queue mixes albums (task 1.1.3). Above the list the non-stop switch (task 2.9.5, no mockup, the settings switch
+ * row); the tracks non-stop added say so before their artists.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +72,10 @@ fun QueueScreen(
     onOpenAlbum: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel = hiltViewModel(),
+    nonStopViewModel: NonStopViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val nonStop by nonStopViewModel.enabled.collectAsStateWithLifecycle()
     // The only screen without ScreenFrame: it keeps clear of the system bars and the keyboard itself.
     Column(modifier.fillMaxSize().safeDrawingPadding()) {
         TopAppBar(
@@ -81,10 +86,18 @@ fun QueueScreen(
                 }
             },
         )
+        SwitchRow(
+            text = stringResource(R.string.queue_non_stop),
+            checked = nonStop,
+            onCheckedChange = nonStopViewModel::onEnabledChanged,
+            modifier = Modifier.padding(horizontal = MuzzzloDimens.ItemGap),
+            secondary = stringResource(R.string.queue_non_stop_hint),
+        )
+        Spacer(Modifier.height(MuzzzloDimens.ItemGap))
         if (state.queue.isEmpty()) {
             Text(stringResource(R.string.queue_empty), Modifier.padding(24.dp))
         } else {
-            QueueList(state.queue, state.currentIndex, viewModel, onEditTags, onOpenArtist, onOpenAlbum)
+            QueueList(state, viewModel, onEditTags, onOpenArtist, onOpenAlbum)
         }
     }
 }
@@ -92,13 +105,14 @@ fun QueueScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QueueList(
-    queue: List<Track>,
-    currentIndex: Int,
+    state: PlayerState,
     viewModel: PlayerViewModel,
     onEditTags: (Long) -> Unit,
     onOpenArtist: (Long) -> Unit,
     onOpenAlbum: (Long) -> Unit,
 ) {
+    val queue = state.queue
+    val currentIndex = state.currentIndex
     val rowHeightPx = with(LocalDensity.current) { RowHeight.toPx() }
     val listState = rememberLazyListState()
     val reorder = rememberReorderState(listState, viewModel::onQueueItemMoved)
@@ -151,7 +165,11 @@ private fun QueueList(
                     Column(Modifier.weight(1f)) {
                         Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            track.artistsText,
+                            if (index in state.nonStopIndices) {
+                                stringResource(R.string.queue_non_stop_artists, track.artistsText)
+                            } else {
+                                track.artistsText
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

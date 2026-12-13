@@ -19,15 +19,17 @@ private const val KEY_ALBUM_GAIN = "rg_album_gain"
 private const val KEY_ALBUM_PEAK = "rg_album_peak"
 private const val KEY_PLAYLIST_ID = "playlist_id"
 private const val KEY_GENERATED_KIND = "generated_kind"
+private const val KEY_NON_STOP = "non_stop"
 private const val ABSENT = -1L
 
 /**
  * Builds the Media3 item. The full [Track] rides in the metadata extras, so the player can give it back, together
- * with the playlist the queue was started from ([playlistId]).
+ * with the playlist the queue was started from ([playlistId]) and whether non-stop added it ([nonStop], task 2.9.5).
  */
 internal fun Track.toMediaItem(
     playlistId: Long? = null,
     generatedKind: String? = null,
+    nonStop: Boolean = false,
 ): MediaItem {
     val extras =
         Bundle().apply {
@@ -43,6 +45,7 @@ internal fun Track.toMediaItem(
             putOptionalFloat(KEY_ALBUM_PEAK, replayGain.albumPeak)
             if (playlistId != null) putLong(KEY_PLAYLIST_ID, playlistId)
             if (generatedKind != null) putString(KEY_GENERATED_KIND, generatedKind)
+            if (nonStop) putBoolean(KEY_NON_STOP, true)
         }
     return MediaItem.Builder()
         .setMediaId(id.toString())
@@ -107,8 +110,8 @@ internal fun MediaItem.crossfadeTrack(): CrossfadeTrack {
     )
 }
 
-/** The track id stored by [toMediaItem]; null for items that were not created by this app. */
-internal fun MediaItem.trackId(): Long? = mediaMetadata.extras?.takeIf { it.containsKey(KEY_ID) }?.getLong(KEY_ID)
+/** True for an item non-stop added to the queue (task 2.9.5). */
+internal fun MediaItem.isNonStop(): Boolean = mediaMetadata.extras?.getBoolean(KEY_NON_STOP, false) == true
 
 /** Album id stored by [toMediaItem]; null for tracks without an album and for other items. */
 internal fun MediaItem.albumId(): Long? = mediaMetadata.extras?.getLong(KEY_ALBUM_ID, ABSENT)?.takeIf { it != ABSENT }

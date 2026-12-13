@@ -154,6 +154,8 @@ class EqualizerViewModelTest {
 
         override suspend fun setGapless(enabled: Boolean) = Unit
 
+        override suspend fun setNonStop(enabled: Boolean) = Unit
+
         override suspend fun setReplayGain(settings: ReplayGainSettings) = Unit
 
         override suspend fun setCrossfade(settings: CrossfadeSettings) = Unit

@@ -203,6 +203,7 @@ internal fun replayGainStreamOf(
     return ReplayGainStream(
         info = item.replayGainInfo(),
         albumInOrder = playsAlbumInOrder(item.albumId(), previous?.albumId(), next?.albumId()),
-        trackId = item.trackId(),
+        // The media id of an item of this app is the track id ([toMediaItem]).
+        trackId = item.mediaId.toLongOrNull(),
     )
 }

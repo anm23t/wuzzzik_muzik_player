@@ -104,6 +104,10 @@ class DataStoreSettingsRepository
             store.edit { it[GAPLESS] = enabled }
         }
 
+        override suspend fun setNonStop(enabled: Boolean) {
+            store.edit { it[NON_STOP] = enabled }
+        }
+
         override suspend fun setReplayGain(settings: ReplayGainSettings) {
             val clamped = settings.clamped()
             store.edit {
@@ -214,6 +218,7 @@ class DataStoreSettingsRepository
             val LANGUAGE = stringPreferencesKey("language")
             val DYNAMIC_ACCENT = booleanPreferencesKey("dynamic_accent")
             val GAPLESS = booleanPreferencesKey("gapless")
+            val NON_STOP = booleanPreferencesKey("non_stop")
             val REPLAY_GAIN_MODE = stringPreferencesKey("replay_gain_mode")
             val REPLAY_GAIN_PREAMP_DB = floatPreferencesKey("replay_gain_preamp_db")
             val REPLAY_GAIN_UNTAGGED_DB = floatPreferencesKey("replay_gain_untagged_db")
@@ -273,6 +278,7 @@ class DataStoreSettingsRepository
                         AppLanguage.entries.firstOrNull { it.name == preferences[LANGUAGE] } ?: defaults.language,
                     dynamicAccent = preferences[DYNAMIC_ACCENT] ?: defaults.dynamicAccent,
                     gapless = preferences[GAPLESS] ?: defaults.gapless,
+                    nonStop = preferences[NON_STOP] ?: defaults.nonStop,
                     replayGain = replayGainOf(preferences, defaults.replayGain),
                     crossfade =
                         CrossfadeSettings(

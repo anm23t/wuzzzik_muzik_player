@@ -145,6 +145,10 @@ class SettingsViewModel
             viewModelScope.launch { repository.setDynamicAccent(enabled) }
         }
 
+        fun onNonStopChanged(enabled: Boolean) {
+            viewModelScope.launch { repository.setNonStop(enabled) }
+        }
+
         fun onGaplessChanged(enabled: Boolean) {
             viewModelScope.launch { repository.setGapless(enabled) }
         }

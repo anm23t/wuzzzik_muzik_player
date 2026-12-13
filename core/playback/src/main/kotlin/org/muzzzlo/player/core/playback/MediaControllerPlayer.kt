@@ -289,6 +289,12 @@ internal class MediaControllerPlayer
                 } else {
                     previous.queue
                 }
+            val nonStopIndices =
+                if (queueChanged) {
+                    (0 until player.mediaItemCount).filterTo(HashSet()) { player.getMediaItemAt(it).isNonStop() }
+                } else {
+                    previous.nonStopIndices
+                }
             val current = player.currentMediaItem?.toTrack()
             _state.value =
                 PlayerState(
@@ -299,6 +305,7 @@ internal class MediaControllerPlayer
                     hasNext = player.hasNextMediaItem(),
                     hasPrevious = player.hasPreviousMediaItem(),
                     queue = queue,
+                    nonStopIndices = nonStopIndices,
                     currentIndex = if (current == null) -1 else player.currentMediaItemIndex,
                     shuffleEnabled = player.shuffleModeEnabled,
                     repeatMode = player.repeatMode.toRepeatMode(),
@@ -410,7 +417,7 @@ private fun durationOf(
     track: Track?,
 ): Long = player.duration.takeIf { it > 0 } ?: track?.durationMs ?: 0
 
-private fun Int.toRepeatMode() =
+internal fun Int.toRepeatMode() =
     when (this) {
         Player.REPEAT_MODE_ALL -> RepeatMode.ALL
         Player.REPEAT_MODE_ONE -> RepeatMode.ONE

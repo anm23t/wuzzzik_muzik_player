@@ -341,6 +341,10 @@ class SettingsViewModelTest {
         override suspend fun setDynamicAccent(enabled: Boolean) = Unit
 
         override suspend fun setGapless(enabled: Boolean) = Unit
+
+        override suspend fun setNonStop(enabled: Boolean) {
+            state.value = state.value.copy(nonStop = enabled)
+        }
     }
 
     private object NoMaintenance : LibraryMaintenance {

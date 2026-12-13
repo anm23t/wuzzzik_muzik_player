@@ -27,6 +27,7 @@ import org.muzzzlo.player.core.model.AccentRepository
 import org.muzzzlo.player.core.model.CoverRepository
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.ListenRecorder
+import org.muzzzlo.player.core.model.NonStopSource
 import org.muzzzlo.player.core.model.NowPlayingWidget
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
 import org.muzzzlo.player.core.model.SettingsRepository
@@ -50,6 +51,8 @@ class PlaybackService : MediaSessionService() {
 
     @Inject lateinit var trackVolumes: TrackVolumeRepository
 
+    @Inject lateinit var nonStopSource: NonStopSource
+
     @Inject lateinit var widget: NowPlayingWidget
 
     @Inject lateinit var accents: AccentRepository
@@ -64,6 +67,7 @@ class PlaybackService : MediaSessionService() {
     private var headsetResumer: HeadsetResumer? = null
     private var listenTracker: ListenTracker? = null
     private var sleepTimerDriver: SleepTimerDriver? = null
+    private var nonStopDriver: NonStopDriver? = null
     private var widgetDriver: WidgetDriver? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -127,6 +131,11 @@ class PlaybackService : MediaSessionService() {
         }
         session = MediaSession.Builder(this, player).setCallback(ResumingCallback(player)).build()
         val mainScope = CoroutineScope(scope.coroutineContext + Dispatchers.Main)
+        val nonStop = NonStopDriver(player, nonStopSource, mainScope).also(NonStopDriver::start)
+        nonStopDriver = nonStop
+        mainScope.launch {
+            settings.settings.map { it.nonStop }.distinctUntilChanged().collect { nonStop.enabled = it }
+        }
         widgetDriver = WidgetDriver(player, settings, accents, covers, widget, mainScope).also(WidgetDriver::start)
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) },
@@ -209,6 +218,8 @@ class PlaybackService : MediaSessionService() {
         listenTracker = null
         sleepTimerDriver?.stop()
         sleepTimerDriver = null
+        nonStopDriver?.stop()
+        nonStopDriver = null
         // The timer belongs to this playback; a new service starts without one.
         sleepTimer.cancel()
         headsetResumer?.stop()

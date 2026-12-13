@@ -29,6 +29,7 @@ internal object BackupSettingsJson {
             "language" to s.language.name,
             "dynamicAccent" to s.dynamicAccent,
             "gapless" to s.gapless,
+            "nonStop" to s.nonStop,
             "replayGainMode" to s.replayGain.mode.name,
             "replayGainPreampDb" to s.replayGain.preampDb,
             "replayGainUntaggedDb" to s.replayGain.untaggedGainDb,
@@ -88,6 +89,7 @@ internal object BackupSettingsJson {
             language = enumOf(m["language"], d.language),
             dynamicAccent = m.bool("dynamicAccent", d.dynamicAccent),
             gapless = m.bool("gapless", d.gapless),
+            nonStop = m.bool("nonStop", d.nonStop),
             replayGain = replayGainOf(m, d.replayGain),
             crossfade =
                 CrossfadeSettings(

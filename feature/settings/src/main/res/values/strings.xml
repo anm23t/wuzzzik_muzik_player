@@ -57,6 +57,8 @@
     <string name="settings_group_playback">Playback</string>
     <string name="settings_gapless">Gapless playback</string>
     <string name="settings_gapless_hint">No pause between tracks. Turn off if some files click. Applies from the next track.</string>
+    <string name="settings_non_stop">Non-stop</string>
+    <string name="settings_non_stop_hint">When the album or playlist ends and repeat is off, similar tracks from your library keep playing: the same artists, artists you listen to with them, favorites and tracks rated 7.0 and up. Tracks played in the last 3 days are skipped.</string>
     <string name="settings_replay_gain">ReplayGain</string>
     <string name="settings_replay_gain_hint">Evens out loudness using ReplayGain tags in the files.</string>
     <string name="settings_replay_gain_track">By track</string>

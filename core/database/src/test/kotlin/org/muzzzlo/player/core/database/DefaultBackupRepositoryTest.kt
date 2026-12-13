@@ -459,6 +459,10 @@ class DefaultBackupRepositoryTest {
             state.value = state.value.copy(gapless = enabled)
         }
 
+        override suspend fun setNonStop(enabled: Boolean) {
+            state.value = state.value.copy(nonStop = enabled)
+        }
+
         override suspend fun setReplayGain(settings: ReplayGainSettings) {
             state.value = state.value.copy(replayGain = settings)
         }

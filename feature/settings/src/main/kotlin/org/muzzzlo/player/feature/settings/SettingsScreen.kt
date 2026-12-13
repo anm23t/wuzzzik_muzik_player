@@ -101,6 +101,12 @@ fun SettingsScreen(
                 onCheckedChange = viewModel::onGaplessChanged,
                 secondary = stringResource(R.string.settings_gapless_hint),
             )
+            SwitchRow(
+                text = stringResource(R.string.settings_non_stop),
+                checked = settings.nonStop,
+                onCheckedChange = viewModel::onNonStopChanged,
+                secondary = stringResource(R.string.settings_non_stop_hint),
+            )
             ReplayGainRows(settings.replayGain, viewModel)
             ValueRow(
                 text = stringResource(R.string.settings_equalizer),

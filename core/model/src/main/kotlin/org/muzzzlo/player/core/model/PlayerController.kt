@@ -27,6 +27,8 @@ data class PlayerState(
     val hasPrevious: Boolean = false,
     /** Queue in the order of playback; turning shuffle on really reorders it (task 2.5.3). */
     val queue: List<Track> = emptyList(),
+    /** Positions in [queue] of the tracks non-stop added (task 2.9.5). */
+    val nonStopIndices: Set<Int> = emptySet(),
     /** Index of [currentTrack] in [queue], -1 when the queue is empty. */
     val currentIndex: Int = -1,
     val shuffleEnabled: Boolean = false,
@@ -35,7 +37,10 @@ data class PlayerState(
     val problem: PlaybackProblem? = null,
     /** The playback speed of the tuning and speed setting (task 2.7.1); the position moves this fast. */
     val speed: Float = 1f,
-)
+) {
+    /** The current track was added by non-stop (task 2.9.5). */
+    val isCurrentNonStop: Boolean get() = currentIndex in nonStopIndices
+}
 
 /** A copy of the queue taken by [PlayerController.saveQueue]; what it holds is the player's business. */
 interface QueueSnapshot

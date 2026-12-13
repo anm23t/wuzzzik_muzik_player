@@ -308,3 +308,23 @@ val MIGRATION_22_23 =
             db.execSQL("ALTER TABLE `track` ADD COLUMN `non_stop_banned_at` INTEGER")
         }
     }
+
+/** 23 to 24 (task 2.10.2): the loudness the app measured, a cache like the waveform. */
+val MIGRATION_23_24 =
+    object : Migration(23, 24) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `track_loudness` (`track_id` INTEGER NOT NULL, " +
+                    "`integrated_lufs` REAL NOT NULL, `sample_peak` REAL NOT NULL, `histogram` BLOB NOT NULL, " +
+                    "`file_size` INTEGER, `date_modified` INTEGER, `analyzer_version` INTEGER NOT NULL, " +
+                    "`measured_at` INTEGER NOT NULL, PRIMARY KEY(`track_id`), " +
+                    "FOREIGN KEY(`track_id`) REFERENCES `track`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `track_loudness_failed` (`track_id` INTEGER NOT NULL, " +
+                    "`file_size` INTEGER, `date_modified` INTEGER, `analyzer_version` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`track_id`), " +
+                    "FOREIGN KEY(`track_id`) REFERENCES `track`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+        }
+    }

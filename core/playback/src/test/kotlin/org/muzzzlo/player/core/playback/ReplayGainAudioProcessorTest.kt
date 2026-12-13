@@ -104,6 +104,29 @@ class ReplayGainAudioProcessorTest {
         assertEquals(ReplayGain.dbToLinear(-3f), processor.targetFactor, 1e-6f)
     }
 
+    @Test
+    fun `a track without tags follows the measured gain as soon as it arrives`() {
+        val processor = ReplayGainAudioProcessor(trackOnly.copy(untaggedGainDb = -6f))
+        processor.stream = ReplayGainStream(ReplayGainInfo.NONE, albumInOrder = false, trackId = 1)
+        assertEquals(ReplayGain.dbToLinear(-6f), processor.targetFactor, 1e-6f)
+
+        processor.measuredGains = mapOf(1L to ReplayGainInfo(trackGainDb = -9f))
+        assertEquals(ReplayGain.dbToLinear(-9f), processor.targetFactor, 1e-6f)
+
+        processor.measuredGains = emptyMap()
+        assertEquals(ReplayGain.dbToLinear(-6f), processor.targetFactor, 1e-6f)
+    }
+
+    @Test
+    fun `the gain from the tags wins over the measured one`() {
+        val processor = ReplayGainAudioProcessor(trackOnly)
+        processor.measuredGains = mapOf(1L to ReplayGainInfo(trackGainDb = -9f))
+
+        processor.stream = ReplayGainStream(ReplayGainInfo(trackGainDb = -3f), albumInOrder = false, trackId = 1)
+
+        assertEquals(ReplayGain.dbToLinear(-3f), processor.targetFactor, 1e-6f)
+    }
+
     @ParameterizedTest(name = "album {0}, previous {1}, next {2} -> {3}")
     @CsvSource(
         nullValues = ["null"],

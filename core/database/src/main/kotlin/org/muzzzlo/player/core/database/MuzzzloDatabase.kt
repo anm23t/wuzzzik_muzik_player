@@ -7,6 +7,7 @@ import org.muzzzlo.player.core.database.dao.DuplicateDao
 import org.muzzzlo.player.core.database.dao.GeneratedPlaylistDao
 import org.muzzzlo.player.core.database.dao.LibraryDao
 import org.muzzzlo.player.core.database.dao.ListenEventDao
+import org.muzzzlo.player.core.database.dao.LoudnessDao
 import org.muzzzlo.player.core.database.dao.PlaylistDao
 import org.muzzzlo.player.core.database.dao.SmartPlaylistDao
 import org.muzzzlo.player.core.database.entity.AlbumArtistEntity
@@ -25,6 +26,8 @@ import org.muzzzlo.player.core.database.entity.SmartPlaylistEntity
 import org.muzzzlo.player.core.database.entity.TrackArtistEntity
 import org.muzzzlo.player.core.database.entity.TrackEntity
 import org.muzzzlo.player.core.database.entity.TrackGenreEntity
+import org.muzzzlo.player.core.database.entity.TrackLoudnessEntity
+import org.muzzzlo.player.core.database.entity.TrackLoudnessFailedEntity
 import org.muzzzlo.player.core.model.AppSettings
 
 /** Library cache, the listen events of the statistics and the playlists. Schema is described in DATABASE.md. */
@@ -46,8 +49,10 @@ import org.muzzzlo.player.core.model.AppSettings
         GeneratedPlaylistEntity::class,
         GeneratedPlaylistTrackEntity::class,
         DismissedDuplicateEntity::class,
+        TrackLoudnessEntity::class,
+        TrackLoudnessFailedEntity::class,
     ],
-    version = 23,
+    version = 24,
     exportSchema = true,
 )
 abstract class MuzzzloDatabase : RoomDatabase() {
@@ -64,6 +69,8 @@ abstract class MuzzzloDatabase : RoomDatabase() {
     abstract fun generatedPlaylistDao(): GeneratedPlaylistDao
 
     abstract fun duplicateDao(): DuplicateDao
+
+    abstract fun loudnessDao(): LoudnessDao
 
     companion object {
         const val NAME = AppSettings.LIBRARY_DATABASE_NAME

@@ -47,8 +47,10 @@ internal fun playsAlbumInOrder(
  * The volume the user set for the track ([volumeOffsets], task 2.9.4) is added to the ReplayGain and follows a change
  * at once, so the user hears the new volume while moving the slider.
  *
- * [settings], [stream] and [volumeOffsets] may be set from any thread; the samples are processed on the playback
- * thread.
+ * A track without a gain in the tags plays by the loudness the app measured ([measuredGains], decision 020).
+ *
+ * [settings], [stream], [volumeOffsets] and [measuredGains] may be set from any thread; the samples are processed on
+ * the playback thread.
  */
 @UnstableApi
 internal class ReplayGainAudioProcessor(
@@ -73,8 +75,15 @@ internal class ReplayGainAudioProcessor(
             updateTarget()
         }
 
+    /** Values measured by the app, by track id; used for a track without a gain in its tags. */
+    @Volatile var measuredGains: Map<Long, ReplayGainInfo> = emptyMap()
+        set(value) {
+            field = value
+            updateTarget()
+        }
+
     /** The factor the samples are moving towards. */
-    @Volatile var targetFactor: Float = factorOf(settings, stream, emptyMap())
+    @Volatile var targetFactor: Float = factorOf(settings, stream, emptyMap(), emptyMap())
         private set
 
     private var currentFactor = targetFactor
@@ -125,7 +134,7 @@ internal class ReplayGainAudioProcessor(
     }
 
     private fun updateTarget() {
-        targetFactor = factorOf(settings, stream, volumeOffsets)
+        targetFactor = factorOf(settings, stream, volumeOffsets, measuredGains)
     }
 
     private fun nextFactor(): Float {
@@ -149,9 +158,11 @@ internal class ReplayGainAudioProcessor(
             settings: ReplayGainSettings,
             stream: ReplayGainStream,
             volumeOffsets: Map<Long, Int>,
+            measuredGains: Map<Long, ReplayGainInfo>,
         ): Float {
             val offsetTenths = stream.trackId?.let(volumeOffsets::get) ?: 0
-            return ReplayGain.factor(settings, stream.info, stream.albumInOrder, TrackVolume.toDb(offsetTenths))
+            val info = stream.info.orMeasured(stream.trackId?.let(measuredGains::get))
+            return ReplayGain.factor(settings, info, stream.albumInOrder, TrackVolume.toDb(offsetTenths))
         }
 
         fun scale(

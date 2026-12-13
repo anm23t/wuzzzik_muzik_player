@@ -368,3 +368,35 @@ data class DismissedDuplicateEntity(
     /** Milliseconds since the epoch. */
     @ColumnInfo(name = "dismissed_at") val dismissedAt: Long,
 )
+
+/**
+ * Loudness of a file measured by the app (schema 24, decision 020): a cache, not in the backup. The row is valid
+ * while [fileSize] and [dateModified] equal those of the track and [analyzerVersion] is the current one.
+ */
+@Entity(
+    tableName = "track_loudness",
+    foreignKeys = [ForeignKey(TrackEntity::class, ["id"], ["track_id"], onDelete = ForeignKey.CASCADE)],
+)
+data class TrackLoudnessEntity(
+    @PrimaryKey @ColumnInfo(name = "track_id") val trackId: Long,
+    @ColumnInfo(name = "integrated_lufs") val integratedLufs: Double,
+    @ColumnInfo(name = "sample_peak") val samplePeak: Float,
+    /** Block loudness histogram (`LoudnessHistogram.encode`), for the album gain. */
+    val histogram: ByteArray,
+    @ColumnInfo(name = "file_size") val fileSize: Long?,
+    @ColumnInfo(name = "date_modified") val dateModified: Long?,
+    @ColumnInfo(name = "analyzer_version") val analyzerVersion: Int,
+    @ColumnInfo(name = "measured_at") val measuredAt: Long,
+)
+
+/** A file that gave no loudness (schema 24); it is not tried again until it changes. */
+@Entity(
+    tableName = "track_loudness_failed",
+    foreignKeys = [ForeignKey(TrackEntity::class, ["id"], ["track_id"], onDelete = ForeignKey.CASCADE)],
+)
+data class TrackLoudnessFailedEntity(
+    @PrimaryKey @ColumnInfo(name = "track_id") val trackId: Long,
+    @ColumnInfo(name = "file_size") val fileSize: Long?,
+    @ColumnInfo(name = "date_modified") val dateModified: Long?,
+    @ColumnInfo(name = "analyzer_version") val analyzerVersion: Int,
+)

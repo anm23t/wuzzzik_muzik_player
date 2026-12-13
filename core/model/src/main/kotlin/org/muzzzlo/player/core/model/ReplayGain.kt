@@ -21,6 +21,9 @@ data class ReplayGainInfo(
     /** True when the file has no gain at all, so the gain for untagged files applies. */
     val hasGain: Boolean get() = trackGainDb != null || albumGainDb != null
 
+    /** These values from the tags, or [measured] by the app (decision 020) when the file has no gain. */
+    fun orMeasured(measured: ReplayGainInfo?): ReplayGainInfo = if (hasGain || measured == null) this else measured
+
     companion object {
         val NONE = ReplayGainInfo()
     }

@@ -15,6 +15,12 @@ class PcmPeaksTest {
         fill: ByteBuffer.() -> Unit,
     ): ByteBuffer = ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN).apply(fill).also { it.flip() }
 
+    private fun reader(
+        collector: PeakCollector,
+        encoding: Int,
+        channels: Int,
+    ) = PcmReader(encoding, channels, listOf(PeakConsumer(collector, channels)))
+
     private fun peaksOf(
         encoding: Int,
         channels: Int,
@@ -22,7 +28,7 @@ class PcmPeaksTest {
         data: ByteBuffer,
     ): FloatArray {
         val collector = PeakCollector(frames, frames.toInt())
-        PcmPeaks(collector, encoding, channels).add(data)
+        reader(collector, encoding, channels).add(data)
         return collector.result().values
     }
 
@@ -74,7 +80,7 @@ class PcmPeaksTest {
             }
         val collector = PeakCollector(4, 4)
 
-        PcmPeaks(collector, C.ENCODING_PCM_16BIT, 2).add(data)
+        reader(collector, C.ENCODING_PCM_16BIT, 2).add(data)
 
         assertEquals(1L, collector.frames)
         assertEquals(0, data.position())
@@ -82,6 +88,24 @@ class PcmPeaksTest {
 
     @Test
     fun `unknown encodings are refused`() {
-        assertThrows<IllegalArgumentException> { PcmPeaks(PeakCollector(1), C.ENCODING_PCM_8BIT, 1) }
+        assertThrows<IllegalArgumentException> { reader(PeakCollector(1), C.ENCODING_PCM_8BIT, 1) }
+    }
+
+    @Test
+    fun `every consumer gets the interleaved samples`() {
+        val data =
+            buffer(4) {
+                putShort(16384)
+                putShort(-8192)
+            }
+        val got = List(2) { mutableListOf<Float>() }
+        val consumers =
+            got.map { list ->
+                PcmConsumer { samples, frames -> list += samples.take(frames * 2) }
+            }
+
+        PcmReader(C.ENCODING_PCM_16BIT, 2, consumers).add(data)
+
+        assertEquals(listOf(listOf(0.5f, -0.25f), listOf(0.5f, -0.25f)), got)
     }
 }

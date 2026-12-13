@@ -51,6 +51,9 @@ object Loudness {
             .toInt()
             .coerceIn(0, HISTOGRAM_BINS - 1)
 
+    /** The gain that brings [lufs] to [REFERENCE_LUFS], clamped to [MIN_GAIN_DB]..[MAX_GAIN_DB]. */
+    fun gainDb(lufs: Double): Float = (REFERENCE_LUFS - lufs).coerceIn(MIN_GAIN_DB, MAX_GAIN_DB).toFloat()
+
     private fun centreLufs(bin: Int): Double = HISTOGRAM_MIN_LUFS + (bin + BIN_CENTRE) * HISTOGRAM_STEP_LU
 
     private val binEnergies = DoubleArray(HISTOGRAM_BINS) { 10.0.pow((centreLufs(it) - OFFSET_LUFS) / DB_PER_DECADE) }
@@ -188,6 +191,5 @@ data class TrackLoudness(
     val histogram: LoudnessHistogram,
 ) {
     /** The gain that brings the track to [Loudness.REFERENCE_LUFS]. */
-    fun gainDb(): Float =
-        (Loudness.REFERENCE_LUFS - integratedLufs).coerceIn(Loudness.MIN_GAIN_DB, Loudness.MAX_GAIN_DB).toFloat()
+    fun gainDb(): Float = Loudness.gainDb(integratedLufs)
 }

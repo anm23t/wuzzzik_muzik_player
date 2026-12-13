@@ -21,6 +21,7 @@ import org.muzzzlo.player.core.database.MIGRATION_1_2
 import org.muzzzlo.player.core.database.MIGRATION_20_21
 import org.muzzzlo.player.core.database.MIGRATION_21_22
 import org.muzzzlo.player.core.database.MIGRATION_22_23
+import org.muzzzlo.player.core.database.MIGRATION_23_24
 import org.muzzzlo.player.core.database.MIGRATION_2_3
 import org.muzzzlo.player.core.database.MIGRATION_3_4
 import org.muzzzlo.player.core.database.MIGRATION_4_5
@@ -35,6 +36,7 @@ import org.muzzzlo.player.core.database.dao.DuplicateDao
 import org.muzzzlo.player.core.database.dao.GeneratedPlaylistDao
 import org.muzzzlo.player.core.database.dao.LibraryDao
 import org.muzzzlo.player.core.database.dao.ListenEventDao
+import org.muzzzlo.player.core.database.dao.LoudnessDao
 import org.muzzzlo.player.core.database.dao.PlaylistDao
 import org.muzzzlo.player.core.database.dao.SmartPlaylistDao
 import javax.inject.Singleton
@@ -71,6 +73,7 @@ object DatabaseModule {
                 MIGRATION_20_21,
                 MIGRATION_21_22,
                 MIGRATION_22_23,
+                MIGRATION_23_24,
             )
             .build()
 
@@ -94,4 +97,7 @@ object DatabaseModule {
 
     @Provides
     fun duplicateDao(database: MuzzzloDatabase): DuplicateDao = database.duplicateDao()
+
+    @Provides
+    fun loudnessDao(database: MuzzzloDatabase): LoudnessDao = database.loudnessDao()
 }

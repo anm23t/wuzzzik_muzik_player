@@ -20,6 +20,44 @@ class ReplayGainTest {
         assertEquals(ReplayGain.dbToLinear(expectedDb), ReplayGain.factor(settings, info, albumInOrder), TOLERANCE)
     }
 
+    @ParameterizedTest(name = "mode {0}: tags {1}/{2}, measured {3}/{4} -> {5} dB")
+    @CsvSource(
+        nullValues = ["null"],
+        value = [
+            "TRACK, -3, null, null, null, -3",
+            "TRACK, null, null, -9, null, -9",
+            "TRACK, -3, null, -9, null, -3",
+            "TRACK, null, -5, -9, null, -5",
+            "TRACK, null, null, null, null, -6",
+            "ALBUM, null, null, -9, null, -9",
+            "ALBUM, null, null, -9, -7, -7",
+            "ALBUM, -3, null, -9, -7, -3",
+        ],
+    )
+    fun `the gain comes from the tags, then the measurement, then the untagged gain`(
+        mode: ReplayGainMode,
+        tagTrack: Float?,
+        tagAlbum: Float?,
+        measuredTrack: Float?,
+        measuredAlbum: Float?,
+        expectedDb: Float,
+    ) {
+        val tags = ReplayGainInfo(trackGainDb = tagTrack, albumGainDb = tagAlbum)
+        val measured =
+            measuredTrack?.let { ReplayGainInfo(trackGainDb = it, albumGainDb = measuredAlbum) }
+
+        val factor = ReplayGain.factor(ReplayGainSettings(mode = mode), tags.orMeasured(measured), true)
+
+        assertEquals(ReplayGain.dbToLinear(expectedDb), factor, TOLERANCE)
+    }
+
+    @Test
+    fun `a measured value does nothing with ReplayGain off`() {
+        val info = ReplayGainInfo.NONE.orMeasured(ReplayGainInfo(trackGainDb = -9f))
+
+        assertEquals(1f, ReplayGain.factor(ReplayGainSettings(mode = ReplayGainMode.OFF), info, false), TOLERANCE)
+    }
+
     @Test
     fun `clip protection keeps the peak at full scale`() {
         val info = ReplayGainInfo(trackGainDb = 6f, trackPeak = 0.8f)

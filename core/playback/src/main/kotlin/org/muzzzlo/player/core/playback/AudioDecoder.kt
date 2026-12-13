@@ -14,31 +14,44 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import org.muzzzlo.player.core.model.PeakCollector
-import org.muzzzlo.player.core.model.WaveformPeaks
 import java.nio.ByteBuffer
 import javax.inject.Inject
 
+/** The sound a file decodes to, as known once the decoder has started. */
+internal data class DecodedFormat(
+    val sampleRate: Int,
+    val channelCount: Int,
+    /** Length from the file header; 0 when unknown. */
+    val durationUs: Long,
+)
+
 /**
- * Decodes a whole audio file once to find its peaks ([PeakCollector]). The platform extractor splits the file into
- * packets; ALAC goes to the bundled Apple decoder ([AlacStreamDecoder]) because vendor ALAC codecs crash on some
- * phones (`docs/decisions/012-alac-decoder.md`), everything else to `MediaCodec`. Runs on the calling thread and
- * stops when the coroutine is cancelled.
+ * Decodes a whole audio file once and gives its samples to the consumers: the waveform, the loudness meter or both.
+ * The platform extractor splits the file into packets; ALAC goes to the bundled Apple decoder ([AlacStreamDecoder])
+ * because vendor ALAC codecs crash on some phones (`docs/decisions/012-alac-decoder.md`), everything else to
+ * `MediaCodec`. Runs on the calling thread and stops when the coroutine is cancelled.
  */
 @UnstableApi
-internal class WaveformDecoder
+internal class AudioDecoder
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
     ) {
-        /** The peaks of the file at [uri]; null when it has no audio track, no length or cannot be decoded. */
-        suspend fun decode(uri: String): WaveformPeaks? {
+        /**
+         * Decodes the file at [uri]. [onFormat] makes the consumers once the real output format is known. False when
+         * the file has no audio track, cannot be decoded or changes its format on the way; then the consumers hold
+         * only a part of it.
+         */
+        suspend fun decode(
+            uri: String,
+            onFormat: (DecodedFormat) -> List<PcmConsumer>,
+        ): Boolean {
             val extractor = MediaExtractor()
             return try {
-                runCatching { decodeWith(extractor, uri) }.getOrElse { error ->
-                    // A broken or unsupported file only means no waveform; cancellation goes on up.
+                runCatching { decodeWith(extractor, uri, onFormat) }.getOrElse { error ->
+                    // A broken or unsupported file only means no result; cancellation goes on up.
                     if (error is CancellationException) throw error
-                    null
+                    false
                 }
             } finally {
                 extractor.release()
@@ -48,28 +61,53 @@ internal class WaveformDecoder
         private suspend fun decodeWith(
             extractor: MediaExtractor,
             uri: String,
-        ): WaveformPeaks? {
+            onFormat: (DecodedFormat) -> List<PcmConsumer>,
+        ): Boolean {
             extractor.setDataSource(context, Uri.parse(uri), null)
-            val track = (0 until extractor.trackCount).firstOrNull { extractor.mimeOf(it).startsWith("audio/") }
-            val format = track?.let { extractor.selectTrack(it).let { _ -> extractor.getTrackFormat(it) } }
-            val totalFrames =
-                format?.let { it.longOr(MediaFormat.KEY_DURATION, 0L) * it.intOr(MediaFormat.KEY_SAMPLE_RATE, 0) }
-                    ?.div(US_PER_SECOND) ?: 0L
-            if (format == null || totalFrames <= 0) return null
-            val collector = PeakCollector(totalFrames)
-            val decoded =
-                if (format.getString(MediaFormat.KEY_MIME) == MimeTypes.AUDIO_ALAC) {
-                    decodeAlac(extractor, format, collector)
-                } else {
-                    decodeWithCodec(extractor, format, collector)
+            val track =
+                (0 until extractor.trackCount).firstOrNull { extractor.mimeOf(it).startsWith("audio/") }
+                    ?: return false
+            extractor.selectTrack(track)
+            val format = extractor.getTrackFormat(track)
+            val output = PcmOutput(format.longOr(MediaFormat.KEY_DURATION, 0L), onFormat)
+            return if (format.getString(MediaFormat.KEY_MIME) == MimeTypes.AUDIO_ALAC) {
+                decodeAlac(extractor, format, output)
+            } else {
+                decodeWithCodec(extractor, format, output)
+            }
+        }
+
+        /** The reader of the decoded buffers; it is made for the first output format and keeps it. */
+        private class PcmOutput(
+            private val durationUs: Long,
+            private val onFormat: (DecodedFormat) -> List<PcmConsumer>,
+        ) {
+            private var shape: Triple<Int, Int, Int>? = null
+            private var reader: PcmReader? = null
+
+            val isReady: Boolean get() = reader != null
+
+            fun format(
+                sampleRate: Int,
+                channelCount: Int,
+                encoding: Int,
+            ) {
+                val new = Triple(sampleRate, channelCount, encoding)
+                check(shape == null || shape == new) { "The format changed in the middle of the file" }
+                if (reader == null) {
+                    val consumers = onFormat(DecodedFormat(sampleRate, channelCount, durationUs))
+                    reader = PcmReader(encoding, channelCount, consumers)
+                    shape = new
                 }
-            return collector.result().takeIf { decoded && collector.frames > 0 }
+            }
+
+            fun add(buffer: ByteBuffer) = checkNotNull(reader).add(buffer)
         }
 
         private suspend fun decodeAlac(
             extractor: MediaExtractor,
             format: MediaFormat,
-            collector: PeakCollector,
+            output: PcmOutput,
         ): Boolean {
             val cookie =
                 format.getByteBuffer(CSD_0)?.let(::bytesOf)?.let(::alacCookies)
@@ -77,10 +115,10 @@ internal class WaveformDecoder
             if (cookie == null || !AlacNative.isAvailable) return false
             AlacStreamDecoder.create(listOf(cookie)).use { decoder ->
                 val config = decoder.config
-                val peaks = PcmPeaks(collector, config.pcmEncoding, config.channelCount)
+                output.format(config.sampleRate, config.channelCount, config.pcmEncoding)
                 val inputSize = format.intOr(MediaFormat.KEY_MAX_INPUT_SIZE, config.maxOutputSize)
                 val packet = ByteBuffer.allocateDirect(inputSize)
-                val output = ByteBuffer.allocateDirect(config.maxOutputSize)
+                val decoded = ByteBuffer.allocateDirect(config.maxOutputSize)
                 while (true) {
                     currentCoroutineContext().ensureActive()
                     packet.clear()
@@ -88,8 +126,8 @@ internal class WaveformDecoder
                     if (size < 0) return true
                     packet.position(0)
                     packet.limit(size)
-                    decoder.decode(packet, output)
-                    peaks.add(output)
+                    decoder.decode(packet, decoded)
+                    output.add(decoded)
                     extractor.advance()
                 }
             }
@@ -98,21 +136,21 @@ internal class WaveformDecoder
         private suspend fun decodeWithCodec(
             extractor: MediaExtractor,
             format: MediaFormat,
-            collector: PeakCollector,
+            output: PcmOutput,
         ): Boolean {
             val mime = format.getString(MediaFormat.KEY_MIME) ?: return false
             val codec = MediaCodec.createDecoderByType(mime)
             try {
                 codec.configure(format, null, null, 0)
                 codec.start()
-                val output = CodecOutput(codec, collector)
+                val drain = CodecOutput(codec, output)
                 var input = CodecInput.QUEUED
-                while (!output.ended) {
+                while (!drain.ended) {
                     currentCoroutineContext().ensureActive()
                     if (input != CodecInput.ENDED) input = queueInput(extractor, codec)
                     // Wait for output only when there is nothing to feed: waiting on every packet made a
                     // 3-minute MP3 take seconds (found on the test phone).
-                    output.drainOne(if (input == CodecInput.QUEUED) 0 else TIMEOUT_US)
+                    drain.drainOne(if (input == CodecInput.QUEUED) 0 else TIMEOUT_US)
                 }
                 return true
             } finally {
@@ -121,27 +159,26 @@ internal class WaveformDecoder
             }
         }
 
-        /** Takes one output buffer of [codec] into the peaks, if one is ready. */
+        /** Takes one output buffer of [codec] into [output], if one is ready. */
         private inner class CodecOutput(
             private val codec: MediaCodec,
-            private val collector: PeakCollector,
+            private val output: PcmOutput,
         ) {
             private val info = MediaCodec.BufferInfo()
-            private var peaks: PcmPeaks? = null
 
             var ended = false
                 private set
 
             fun drainOne(timeoutUs: Long) {
                 val index = codec.dequeueOutputBuffer(info, timeoutUs)
-                if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) peaks = peaksFor(codec.outputFormat, collector)
+                if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) formatOf(codec.outputFormat, output)
                 if (index < 0) return
                 val buffer = codec.getOutputBuffer(index)
                 if (buffer != null && info.size > 0) {
                     buffer.position(info.offset)
                     buffer.limit(info.offset + info.size)
-                    val target = peaks ?: peaksFor(codec.outputFormat, collector).also { peaks = it }
-                    target.add(buffer)
+                    if (!output.isReady) formatOf(codec.outputFormat, output)
+                    output.add(buffer)
                 }
                 codec.releaseOutputBuffer(index, false)
                 ended = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
@@ -169,17 +206,21 @@ internal class WaveformDecoder
             }
         }
 
-        private fun peaksFor(
+        private fun formatOf(
             format: MediaFormat,
-            collector: PeakCollector,
-        ): PcmPeaks {
+            output: PcmOutput,
+        ) {
             val encoding =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     format.intOr(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
                 } else {
                     C.ENCODING_PCM_16BIT
                 }
-            return PcmPeaks(collector, encoding, format.intOr(MediaFormat.KEY_CHANNEL_COUNT, 1))
+            output.format(
+                format.getInteger(MediaFormat.KEY_SAMPLE_RATE),
+                format.intOr(MediaFormat.KEY_CHANNEL_COUNT, 1),
+                encoding,
+            )
         }
 
         private fun MediaExtractor.mimeOf(track: Int): String =
@@ -203,7 +244,6 @@ internal class WaveformDecoder
         }
 
         private companion object {
-            const val US_PER_SECOND = 1_000_000L
             const val TIMEOUT_US = 10_000L
             const val CSD_0 = "csd-0"
         }

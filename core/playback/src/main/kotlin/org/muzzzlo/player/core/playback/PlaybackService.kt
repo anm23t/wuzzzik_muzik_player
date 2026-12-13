@@ -27,6 +27,7 @@ import org.muzzzlo.player.core.model.AccentRepository
 import org.muzzzlo.player.core.model.CoverRepository
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.ListenRecorder
+import org.muzzzlo.player.core.model.LoudnessRepository
 import org.muzzzlo.player.core.model.NonStopSource
 import org.muzzzlo.player.core.model.NowPlayingWidget
 import org.muzzzlo.player.core.model.PlaybackBehaviorSettings
@@ -50,6 +51,8 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var sleepTimer: SleepTimer
 
     @Inject lateinit var trackVolumes: TrackVolumeRepository
+
+    @Inject lateinit var loudness: LoudnessRepository
 
     @Inject lateinit var nonStopSource: NonStopSource
 
@@ -103,6 +106,11 @@ class PlaybackService : MediaSessionService() {
         scope.launch {
             trackVolumes.observeOffsets().distinctUntilChanged().collect { offsets ->
                 renderers.forEach { it.replayGain.volumeOffsets = offsets }
+            }
+        }
+        scope.launch {
+            loudness.observeMeasured().distinctUntilChanged().collect { gains ->
+                renderers.forEach { it.replayGain.measuredGains = gains }
             }
         }
         val player = CrossfadePlayer(this, renderers.map(::buildDeck), Looper.getMainLooper())

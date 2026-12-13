@@ -15,6 +15,7 @@ data class TrackIdentity(
     @ColumnInfo(name = "is_favorite") val isFavorite: Boolean,
     @ColumnInfo(name = "favorited_at") val favoritedAt: Long?,
     @ColumnInfo(name = "volume_offset_tenths") val volumeOffsetTenths: Int = 0,
+    @ColumnInfo(name = "non_stop_banned_at") val nonStopBannedAt: Long? = null,
 )
 
 /** An artist spelling with the name of its artist. */
@@ -37,7 +38,7 @@ data class PlaylistEntryIdentity(
 interface BackupDao {
     @Query(
         "SELECT id, title, artist_tag_values, duration_ms, rating_tenths, is_favorite, favorited_at, " +
-            "volume_offset_tenths FROM track",
+            "volume_offset_tenths, non_stop_banned_at FROM track",
     )
     suspend fun trackIdentities(): List<TrackIdentity>
 
@@ -59,6 +60,12 @@ interface BackupDao {
         rating: Int?,
         favorite: Boolean,
         favoritedAt: Long?,
+    )
+
+    @Query("UPDATE track SET non_stop_banned_at = :bannedAt WHERE id = :id")
+    suspend fun setNonStopBan(
+        id: Long,
+        bannedAt: Long,
     )
 
     @Query("UPDATE track SET volume_offset_tenths = :tenths WHERE id = :id")

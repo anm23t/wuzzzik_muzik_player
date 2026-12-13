@@ -23,7 +23,11 @@ class FakePlayerController : PlayerController {
 
     override fun togglePlayPause() = Unit
 
-    override fun next() = Unit
+    var nextCalls = 0
+
+    override fun next() {
+        nextCalls++
+    }
 
     override fun previous() = Unit
 

@@ -37,6 +37,8 @@ data class BackupTrackMark(
     val favoritedAtMs: Long? = null,
     /** Volume of the track set by the user ([TrackVolume], task 2.9.4); 0 also for older backups. */
     val volumeOffsetTenths: Int = 0,
+    /** When the user said not to suggest the track in non-stop ([NonStopBans], task 2.9.6); null if never. */
+    val nonStopBannedAtMs: Long? = null,
 )
 
 /** A track of a backed up playlist, found again like in [BackupTrackMark]. */
@@ -146,6 +148,7 @@ object BackupJson {
                             "favorite" to it.favorite,
                             "favoritedAt" to it.favoritedAtMs,
                             "volumeOffset" to it.volumeOffsetTenths.takeIf { v -> v != 0 },
+                            "nonStopBannedAt" to it.nonStopBannedAtMs,
                         )
                     },
                 "events" to
@@ -255,6 +258,7 @@ object BackupJson {
             it["favorite"] as? Boolean ?: false,
             it.long("favoritedAt"),
             TrackVolume.clamp(it.long("volumeOffset")?.toInt() ?: 0),
+            it.long("nonStopBannedAt"),
         )
 
     private fun eventOf(it: Map<*, *>) =

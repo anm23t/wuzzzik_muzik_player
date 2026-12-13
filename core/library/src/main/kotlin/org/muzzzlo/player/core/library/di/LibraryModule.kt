@@ -16,7 +16,6 @@ import org.muzzzlo.player.core.library.DefaultLibraryMaintenance
 import org.muzzzlo.player.core.library.DefaultLibraryRepository
 import org.muzzzlo.player.core.library.DefaultLyricsFileStore
 import org.muzzzlo.player.core.library.DefaultLyricsRepository
-import org.muzzzlo.player.core.library.DefaultNonStopSource
 import org.muzzzlo.player.core.library.DefaultPlaylistRepository
 import org.muzzzlo.player.core.library.DefaultPlaylistTransfer
 import org.muzzzlo.player.core.library.DefaultSearchRepository
@@ -41,7 +40,6 @@ import org.muzzzlo.player.core.model.LibraryMaintenance
 import org.muzzzlo.player.core.model.LibraryRepository
 import org.muzzzlo.player.core.model.LyricsFileStore
 import org.muzzzlo.player.core.model.LyricsRepository
-import org.muzzzlo.player.core.model.NonStopSource
 import org.muzzzlo.player.core.model.PlaylistRepository
 import org.muzzzlo.player.core.model.PlaylistTransfer
 import org.muzzzlo.player.core.model.SearchRepository
@@ -128,9 +126,6 @@ internal abstract class LibraryModule {
 
     @Binds
     abstract fun trackVolume(impl: DefaultTrackVolumeRepository): TrackVolumeRepository
-
-    @Binds
-    abstract fun nonStop(impl: DefaultNonStopSource): NonStopSource
 
     @Binds
     abstract fun maintenance(impl: DefaultLibraryMaintenance): LibraryMaintenance

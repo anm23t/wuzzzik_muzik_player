@@ -240,6 +240,24 @@ class DefaultBackupRepositoryTest {
         }
 
     @Test
+    fun `a track kept out of non-stop stays out after a restore`() =
+        runBlocking {
+            val id = track("Skip me")
+            db.libraryDao().setNonStopBan(id, 777)
+            val json = repository().exportJson()
+
+            val other = fresh()
+            val newId = track("Skip me", target = other)
+            repository(other).importJson(json)
+
+            assertEquals(listOf(newId), other.libraryDao().nonStopBannedIds())
+            assertEquals(777L, other.backupDao().trackIdentities().single().nonStopBannedAt)
+            other.libraryDao().setNonStopBan(newId, null)
+            assertTrue(other.libraryDao().nonStopBannedIds().isEmpty())
+            other.close()
+        }
+
+    @Test
     fun `marks of tracks missing from the library are counted as unmatched`() =
         runBlocking {
             track("Gone", rating = 10)

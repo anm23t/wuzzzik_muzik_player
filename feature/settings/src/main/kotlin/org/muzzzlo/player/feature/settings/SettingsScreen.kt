@@ -107,6 +107,7 @@ fun SettingsScreen(
                 onCheckedChange = viewModel::onNonStopChanged,
                 secondary = stringResource(R.string.settings_non_stop_hint),
             )
+            NonStopBanRows()
             ReplayGainRows(settings.replayGain, viewModel)
             ValueRow(
                 text = stringResource(R.string.settings_equalizer),

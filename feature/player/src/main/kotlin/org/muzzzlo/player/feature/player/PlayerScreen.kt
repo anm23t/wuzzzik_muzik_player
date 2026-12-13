@@ -96,6 +96,7 @@ fun PlayerScreen(
     viewModel: PlayerViewModel = hiltViewModel(),
     waveformViewModel: WaveformViewModel = hiltViewModel(),
     sleepTimerViewModel: SleepTimerViewModel = hiltViewModel(),
+    nonStopViewModel: NonStopViewModel = hiltViewModel(),
     lyricsViewModel: LyricsViewModel = hiltViewModel(),
     soundViewModel: SoundViewModel = hiltViewModel(),
 ) {
@@ -106,6 +107,7 @@ fun PlayerScreen(
     var sleepDialogOpen by remember { mutableStateOf(false) }
     val sound by soundViewModel.state.collectAsStateWithLifecycle()
     val trackVolume by soundViewModel.trackVolume.collectAsStateWithLifecycle()
+    val isNonStop by nonStopViewModel.isCurrentNonStop.collectAsStateWithLifecycle()
     var soundDialogOpen by remember { mutableStateOf(false) }
     val track = state.currentTrack
     var menuOpen by remember { mutableStateOf(false) }
@@ -168,17 +170,9 @@ fun PlayerScreen(
                 enabled = track != null,
             )
         }
+        // The badges under the cover: the sleep timer and the cross of a track non-stop added (task 2.9.6).
         val sleepBadge: @Composable ColumnScope.() -> Unit = {
-            val timer = sleepTimer
-            if (timer == null) {
-                Spacer(Modifier.height(MuzzzloDimens.RowGap))
-            } else {
-                SleepTimerBadge(
-                    timer,
-                    onClick = { sleepDialogOpen = true },
-                    Modifier.align(Alignment.CenterHorizontally),
-                )
-            }
+            CoverBadges(sleepTimer, isNonStop, { sleepDialogOpen = true }, nonStopViewModel::onDontSuggest)
         }
         // The cover flows into the miniature next to the title and back (owner's remark after the phone check).
         SharedTransitionLayout(Modifier.weight(1f).fillMaxWidth()) {

@@ -486,6 +486,24 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `migration 22 to 23 adds the non-stop ban, empty`() {
+        helper.createDatabase(DB_NAME, 22).use { db ->
+            db.execSQL(
+                "INSERT INTO track (id, media_store_id, uri, title, title_key, artist_tag_values, duration_ms, " +
+                    "has_cover, has_lyrics, is_missing, is_damaged, is_favorite) " +
+                    "VALUES (1, 10, 'content://media/10', 'Song', 'song', '[]', 1000, 0, 0, 0, 0, 0)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 23, true, MIGRATION_22_23).use { db ->
+            db.query("SELECT non_stop_banned_at FROM track WHERE id = 1").use {
+                it.moveToFirst()
+                assertTrue(it.isNull(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

@@ -65,6 +65,9 @@
     <string name="settings_gapless_hint">Без паузы между треками. Выключите, если файлы щёлкают. Со следующего трека.</string>
     <string name="settings_non_stop">Non-stop</string>
     <string name="settings_non_stop_hint">Когда альбом или плейлист закончился, а повтор выключен, играют похожие треки из вашей библиотеки: те же исполнители, исполнители, которых вы слушаете вместе с ними, избранное и треки с оценкой от 7.0. Треки, игравшие за последние 3 дня, пропускаются.</string>
+    <string name="settings_non_stop_bans">Не предлагать в Non-stop</string>
+    <string name="settings_non_stop_bans_empty">Пока пусто. Нажмите крестик под обложкой трека из Non-stop, чтобы он больше не предлагался.</string>
+    <string name="settings_non_stop_unban">Снова предлагать «%1$s»</string>
     <string name="settings_replay_gain">ReplayGain</string>
     <string name="settings_replay_gain_hint">Выравнивает громкость по тегам ReplayGain в файлах.</string>
     <string name="settings_replay_gain_track">По треку</string>

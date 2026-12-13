@@ -122,6 +122,8 @@ data class TrackEntity(
     @ColumnInfo(name = "is_favorite", defaultValue = "0") val isFavorite: Boolean = false,
     /** Volume of the track set by the user, tenths of a dB (task 2.9.4, schema 22); 0 = as ReplayGain plays it. */
     @ColumnInfo(name = "volume_offset_tenths", defaultValue = "0") val volumeOffsetTenths: Int = 0,
+    /** When the user said not to suggest the track in non-stop (task 2.9.6, schema 23); null = suggested. */
+    @ColumnInfo(name = "non_stop_banned_at") val nonStopBannedAt: Long? = null,
     /** When the track became a favorite (schema 10), epoch milliseconds; 0 when unknown; null when not a favorite. */
     @ColumnInfo(name = "favorited_at") val favoritedAt: Long? = null,
     /** ReplayGain values from the tags (schema 7), decibels and linear peaks; null when the file has none. */

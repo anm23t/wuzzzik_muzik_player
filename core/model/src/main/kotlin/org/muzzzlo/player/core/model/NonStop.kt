@@ -1,5 +1,6 @@
 package org.muzzzlo.player.core.model
 
+import kotlinx.coroutines.flow.Flow
 import kotlin.random.Random
 
 /**
@@ -162,6 +163,20 @@ object NonStop {
     }
 
     private fun genreKey(genre: String): String = genre.trim().lowercase()
+}
+
+/**
+ * The tracks the user said not to suggest in non-stop (task 2.9.6): the cross on a track non-stop added. They stay
+ * out until the user takes them back in the settings. Kept in the database and the backup. Implemented in
+ * `core:library`.
+ */
+interface NonStopBans {
+    /** The banned tracks, the latest first. */
+    fun observeBannedIds(): Flow<List<Long>>
+
+    suspend fun ban(trackId: Long)
+
+    suspend fun unban(trackId: Long)
 }
 
 /** Picks the tracks non-stop adds (task 2.9.5). Implemented in `core:library`. */

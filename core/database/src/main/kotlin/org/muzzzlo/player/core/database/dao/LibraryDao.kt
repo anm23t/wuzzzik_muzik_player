@@ -189,6 +189,20 @@ interface LibraryDao {
         ratingTenths: Int?,
     )
 
+    /** Tracks not to suggest in non-stop, the latest first (task 2.9.6). */
+    @Query("SELECT id FROM track WHERE non_stop_banned_at IS NOT NULL ORDER BY non_stop_banned_at DESC, id")
+    fun observeNonStopBannedIds(): Flow<List<Long>>
+
+    @Query("SELECT id FROM track WHERE non_stop_banned_at IS NOT NULL")
+    suspend fun nonStopBannedIds(): List<Long>
+
+    /** [bannedAt] null suggests the track again. */
+    @Query("UPDATE track SET non_stop_banned_at = :bannedAt WHERE id = :trackId")
+    suspend fun setNonStopBan(
+        trackId: Long,
+        bannedAt: Long?,
+    )
+
     /** Tracks whose volume the user changed (task 2.9.4). */
     @Query("SELECT id, volume_offset_tenths FROM track WHERE volume_offset_tenths != 0")
     fun observeVolumeOffsets(): Flow<List<TrackVolumeRow>>

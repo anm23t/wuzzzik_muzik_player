@@ -85,7 +85,7 @@ class DefaultBackupRepository
         private suspend fun collect(): BackupData {
             val marked =
                 backup.trackIdentities().filter {
-                    it.ratingTenths != null || it.isFavorite || it.volumeOffsetTenths != 0
+                    it.ratingTenths != null || it.isFavorite || it.volumeOffsetTenths != 0 || it.nonStopBannedAt != null
                 }
             return BackupData(
                 createdAtMs = clock.millis(),
@@ -112,6 +112,7 @@ class DefaultBackupRepository
                             it.isFavorite,
                             it.favoritedAt.takeIf { _ -> it.isFavorite },
                             it.volumeOffsetTenths,
+                            it.nonStopBannedAt,
                         )
                     },
                 events = eventsOf(),
@@ -280,7 +281,8 @@ class DefaultBackupRepository
 
         /**
          * A rating fills an empty one and never replaces the user's newer choice; favorite is added, never removed;
-         * a volume fills a track whose volume was not changed (task 2.9.4).
+         * a volume fills a track whose volume was not changed (task 2.9.4); "not in non-stop" is added, never removed
+         * (task 2.9.6).
          */
         private suspend fun mergeMark(
             track: TrackIdentity,
@@ -288,7 +290,10 @@ class DefaultBackupRepository
         ): Boolean {
             val volumeFilled = track.volumeOffsetTenths == 0 && mark.volumeOffsetTenths != 0
             if (volumeFilled) backup.setVolumeOffset(track.id, mark.volumeOffsetTenths)
-            return mergeRatingAndFavorite(track, mark) || volumeFilled
+            val bannedAt = mark.nonStopBannedAtMs
+            val banAdded = track.nonStopBannedAt == null && bannedAt != null
+            if (banAdded) backup.setNonStopBan(track.id, checkNotNull(bannedAt))
+            return mergeRatingAndFavorite(track, mark) || volumeFilled || banAdded
         }
 
         private suspend fun mergeRatingAndFavorite(

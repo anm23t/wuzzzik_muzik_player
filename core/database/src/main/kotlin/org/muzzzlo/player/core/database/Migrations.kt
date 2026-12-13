@@ -300,3 +300,11 @@ val MIGRATION_21_22 =
             db.execSQL("ALTER TABLE `track` ADD COLUMN `volume_offset_tenths` INTEGER NOT NULL DEFAULT 0")
         }
     }
+
+/** 22 to 23 (task 2.9.6): the tracks the user said not to suggest in non-stop. */
+val MIGRATION_22_23 =
+    object : Migration(22, 23) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `track` ADD COLUMN `non_stop_banned_at` INTEGER")
+        }
+    }

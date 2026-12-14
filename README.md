@@ -28,7 +28,7 @@ The screenshots use made-up test tracks with generated covers.
 
 **Playback**
 - Background playback with a media notification, lock screen and headset buttons; gapless playback and crossfade.
-- ReplayGain, a 10-band equalizer, skip silence, a sleep timer by minutes, to the end of the track or of the album.
+- ReplayGain, also for files without tags: the app measures their loudness itself (EBU R128). A 10-band equalizer, skip silence, a sleep timer by minutes, to the end of the track or of the album.
 - **Track volume**: −12 to +12 dB for one track, for files ReplayGain cannot level (or that have no ReplayGain tags).
 - **Non-stop**: when the album or playlist ends and repeat is off, similar tracks from your library keep playing:
   the same artists, artists you listen to with them, favorites and tracks rated 7.0 and up. A cross under the cover
@@ -36,7 +36,7 @@ The screenshots use made-up test tracks with generated covers.
 - **Sound**: track volume, tuning from 415 to 466 Hz (432 Hz is one tap away), speed from 0.5× to 2.0×, the Nightcore and Slowed
   presets with the pitch shift shown in semitones.
 - Waveform instead of a progress bar; the accent color and the live background follow the playing cover.
-- A home screen widget in two sizes, six font pairs to choose from.
+- A home screen widget in two sizes, eleven font pairs to choose from.
 
 **Lyrics**
 - From the lyrics tag, or from an `.lrc` / `.ttml` file next to the track. The most detailed one wins: TTML, then LRC
@@ -143,7 +143,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on the code and [ROADMAP.
 The decoder of the [Apple Lossless Audio Codec](https://github.com/macosforge/alac) (Apache License 2.0), copied with
 one safety patch into `core/playback/src/main/cpp/alac` (see the README there).
 
-Fonts: Playfair Display and Literata (SIL Open Font License). Icons: Lucide (ISC).
+Fonts: Playfair Display, Literata and the other font pairs (SIL Open Font License, licenses in `core/designsystem/fonts`). Icons: Lucide (ISC).
 
 ## License
 

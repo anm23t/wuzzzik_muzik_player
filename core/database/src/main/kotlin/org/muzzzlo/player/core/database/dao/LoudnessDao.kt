@@ -29,9 +29,21 @@ data class LoudnessCountRow(
     val untagged: Int,
 )
 
+/** Present tracks of an album: [count] of them. */
+data class AlbumTrackCount(
+    @ColumnInfo(name = "album_id") val albumId: Long,
+    val count: Int,
+)
+
 /** Condition of a valid row `l` of the track `t`. */
 private const val VALID =
     "l.file_size IS t.file_size AND l.date_modified IS t.date_modified AND l.analyzer_version = :version"
+
+/** A present track `t` without a gain in the tags, without a valid measurement and without a valid failure. */
+private const val UNMEASURED =
+    "t.is_missing = 0 AND t.rg_track_gain IS NULL AND t.rg_album_gain IS NULL " +
+        "AND NOT EXISTS (SELECT 1 FROM track_loudness l WHERE l.track_id = t.id AND $VALID) " +
+        "AND NOT EXISTS (SELECT 1 FROM track_loudness_failed l WHERE l.track_id = t.id AND $VALID)"
 
 /** Loudness measured by the app (decision 020). `version` is always the current analyzer version. */
 @Dao
@@ -88,18 +100,31 @@ interface LoudnessDao {
         version: Int,
     ): List<ByteArray>
 
-    @Query("SELECT COUNT(*) FROM track WHERE album_id = :albumId AND is_missing = 0")
-    suspend fun presentTrackCountOfAlbum(albumId: Long): Int
+    /** Present tracks whose file gave no loudness and has not changed since. */
+    @Query(
+        "SELECT l.track_id FROM track_loudness_failed l JOIN track t ON t.id = l.track_id " +
+            "WHERE t.is_missing = 0 AND $VALID",
+    )
+    fun observeFailedIds(version: Int): Flow<List<Long>>
+
+    /** Present tracks of every album, in one query: the album gain needs all of them measured. */
+    @Query(
+        "SELECT album_id, COUNT(*) AS count FROM track WHERE is_missing = 0 AND album_id IS NOT NULL " +
+            "GROUP BY album_id",
+    )
+    suspend fun presentTrackCounts(): List<AlbumTrackCount>
 
     /** Present tracks without a gain in the tags, without a valid measurement and without a valid failure. */
-    @Query(
-        "SELECT t.id FROM track t WHERE t.is_missing = 0 AND t.rg_track_gain IS NULL AND t.rg_album_gain IS NULL " +
-            "AND NOT EXISTS (SELECT 1 FROM track_loudness l WHERE l.track_id = t.id AND $VALID) " +
-            "AND NOT EXISTS (SELECT 1 FROM track_loudness_failed l WHERE l.track_id = t.id AND $VALID) " +
-            "ORDER BY t.id LIMIT :limit",
-    )
+    @Query("SELECT t.id FROM track t WHERE $UNMEASURED ORDER BY t.id LIMIT :limit")
     suspend fun unmeasuredTrackIds(
         limit: Int,
         version: Int,
     ): List<Long>
+
+    /** Whether one track is among [unmeasuredTrackIds], without listing them all. */
+    @Query("SELECT EXISTS (SELECT 1 FROM track t WHERE t.id = :trackId AND $UNMEASURED)")
+    suspend fun needsMeasuring(
+        trackId: Long,
+        version: Int,
+    ): Boolean
 }

@@ -1,7 +1,6 @@
 package org.muzzzlo.player.core.playback
 
 import android.content.Context
-import android.os.BatteryManager
 import androidx.media3.common.util.UnstableApi
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -17,19 +16,18 @@ import org.muzzzlo.player.core.model.LoudnessScheduler
 import javax.inject.Inject
 
 /**
- * What the row in the settings shows for the library run. WorkManager does not say which constraint holds a waiting
- * run back, so [charging] tells a run waiting for the charger from one that is about to go on.
+ * What the row in the settings shows for the library run. A run that is not running waits: for the charger, for
+ * enough battery, or for the system to start it again after it stopped the run. WorkManager does not say which, and
+ * guessing from the charger showed a waiting run as starting (review of 2.10).
  */
 internal fun libraryRunOf(
     state: WorkInfo.State?,
     done: Int,
     total: Int,
-    charging: Boolean,
 ): LoudnessRun =
     when (state) {
         WorkInfo.State.RUNNING -> LoudnessRun.Running(done, total)
-        WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED ->
-            if (charging) LoudnessRun.Running(done, total) else LoudnessRun.WaitingForCharging
+        WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> LoudnessRun.WaitingForCharging
         WorkInfo.State.SUCCEEDED -> LoudnessRun.Done
         WorkInfo.State.FAILED, WorkInfo.State.CANCELLED, null -> LoudnessRun.Idle
     }
@@ -74,7 +72,6 @@ internal class WorkManagerLoudnessScheduler
                         info?.state,
                         info?.progress?.getInt(LoudnessWorker.DONE, 0) ?: 0,
                         info?.progress?.getInt(LoudnessWorker.TOTAL, 0) ?: 0,
-                        context.getSystemService(BatteryManager::class.java).isCharging,
                     )
                 }
                 .distinctUntilChanged()

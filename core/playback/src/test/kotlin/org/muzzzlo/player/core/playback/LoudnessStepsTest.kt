@@ -24,7 +24,11 @@ class LoudnessStepsTest {
 
         override fun observeCounts(): Flow<LoudnessCounts> = emptyFlow()
 
+        override fun observeFailedIds(): Flow<Set<Long>> = emptyFlow()
+
         override suspend fun unmeasuredTrackIds(limit: Int): List<Long> = waiting.take(limit)
+
+        override suspend fun needsMeasuring(trackId: Long) = trackId in waiting
 
         override suspend fun save(
             trackId: Long,

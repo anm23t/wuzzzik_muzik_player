@@ -37,7 +37,7 @@ internal class LoudnessSteps(
     /** Measures the track of [trackId] if it still needs it. */
     suspend fun measureTrack(trackId: Long) =
         lock.withLock {
-            if (trackId in repository.unmeasuredTrackIds(Int.MAX_VALUE)) measure(trackId)
+            if (repository.needsMeasuring(trackId)) measure(trackId)
         }
 
     private suspend fun measureNext(): Boolean =

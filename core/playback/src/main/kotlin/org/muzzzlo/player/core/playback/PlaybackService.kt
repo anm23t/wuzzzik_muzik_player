@@ -167,6 +167,9 @@ class PlaybackService : MediaSessionService() {
                 renderers.forEach { it.replayGain.measuredGains = gains }
             }
         }
+        scope.launch(Dispatchers.Main) {
+            loudness.observeFailedIds().distinctUntilChanged().collect { driver.failed = it }
+        }
     }
 
     private fun applyBehavior(

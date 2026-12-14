@@ -47,7 +47,9 @@ internal fun playsAlbumInOrder(
  * The volume the user set for the track ([volumeOffsets], task 2.9.4) is added to the ReplayGain and follows a change
  * at once, so the user hears the new volume while moving the slider.
  *
- * A track without a gain in the tags plays by the loudness the app measured ([measuredGains], decision 020).
+ * A track without a gain in the tags plays by the loudness the app measured ([measuredGains], decision 020). The
+ * measurement is taken when the track starts: one that arrives after its first samples (the track was measured
+ * while it played) waits for its next start, so the volume never jumps in the middle of a song.
  *
  * [settings], [stream], [volumeOffsets] and [measuredGains] may be set from any thread; the samples are processed on
  * the playback thread.
@@ -65,6 +67,8 @@ internal class ReplayGainAudioProcessor(
     @Volatile var stream: ReplayGainStream = ReplayGainStream.NONE
         set(value) {
             field = value
+            streamStarted = false
+            streamMeasured = measuredOf(value)
             updateTarget()
         }
 
@@ -79,11 +83,19 @@ internal class ReplayGainAudioProcessor(
     @Volatile var measuredGains: Map<Long, ReplayGainInfo> = emptyMap()
         set(value) {
             field = value
+            if (streamStarted) return
+            streamMeasured = measuredOf(stream)
             updateTarget()
         }
 
+    /** The measurement of [stream] as it was when the stream started. */
+    @Volatile private var streamMeasured: ReplayGainInfo? = null
+
+    /** Samples of [stream] have been processed; a new measurement no longer applies to it. */
+    @Volatile private var streamStarted = false
+
     /** The factor the samples are moving towards. */
-    @Volatile var targetFactor: Float = factorOf(settings, stream, emptyMap(), emptyMap())
+    @Volatile var targetFactor: Float = factorOf(settings, stream, emptyMap(), null)
         private set
 
     private var currentFactor = targetFactor
@@ -102,6 +114,7 @@ internal class ReplayGainAudioProcessor(
         val remaining = inputBuffer.remaining()
         if (remaining == 0) return
         val output = replaceOutputBuffer(remaining)
+        streamStarted = true
         val channels = inputAudioFormat.channelCount
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT) {
             while (inputBuffer.remaining() >= channels * Short.SIZE_BYTES) {
@@ -134,8 +147,10 @@ internal class ReplayGainAudioProcessor(
     }
 
     private fun updateTarget() {
-        targetFactor = factorOf(settings, stream, volumeOffsets, measuredGains)
+        targetFactor = factorOf(settings, stream, volumeOffsets, streamMeasured)
     }
+
+    private fun measuredOf(stream: ReplayGainStream): ReplayGainInfo? = stream.trackId?.let(measuredGains::get)
 
     private fun nextFactor(): Float {
         val target = targetFactor
@@ -158,10 +173,10 @@ internal class ReplayGainAudioProcessor(
             settings: ReplayGainSettings,
             stream: ReplayGainStream,
             volumeOffsets: Map<Long, Int>,
-            measuredGains: Map<Long, ReplayGainInfo>,
+            measured: ReplayGainInfo?,
         ): Float {
             val offsetTenths = stream.trackId?.let(volumeOffsets::get) ?: 0
-            val info = stream.info.orMeasured(stream.trackId?.let(measuredGains::get))
+            val info = stream.info.orMeasured(measured)
             return ReplayGain.factor(settings, info, stream.albumInOrder, TrackVolume.toDb(offsetTenths))
         }
 

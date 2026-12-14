@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loudness_channel">Измерение громкости</string>
+    <string name="loudness_notification">Измеряется громкость библиотеки</string>
+</resources>

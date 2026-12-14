@@ -20,6 +20,9 @@ internal class LoudnessDriver(
     /** Ids of the tracks that have a measurement. */
     var measured: Set<Long> = emptySet()
 
+    /** Ids of the tracks whose file gave no loudness: asking again would start a worker that does nothing. */
+    var failed: Set<Long> = emptySet()
+
     private val asked = HashSet<Long>()
 
     override fun onMediaItemTransition(
@@ -30,7 +33,8 @@ internal class LoudnessDriver(
     }
 
     fun onTrack(track: Track) {
-        val needed = mode != ReplayGainMode.OFF && !track.replayGain.hasGain && track.id !in measured
+        val settled = track.id in measured || track.id in failed
+        val needed = mode != ReplayGainMode.OFF && !track.replayGain.hasGain && !settled
         if (needed && asked.add(track.id)) scheduler.measureTrack(track.id)
     }
 }

@@ -74,4 +74,14 @@ class LoudnessDriverTest {
 
         assertEquals(listOf(1L), asked)
     }
+
+    @Test
+    fun `a track whose file gave no loudness is not asked for again`() {
+        driver.mode = ReplayGainMode.TRACK
+        driver.failed = setOf(1)
+
+        driver.onTrack(track())
+
+        assertEquals(emptyList<Long>(), asked)
+    }
 }

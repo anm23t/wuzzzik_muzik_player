@@ -54,7 +54,8 @@ internal fun ReplayGainRows(
 
 /**
  * "Measure library loudness" (task 2.10.3, without mockup, agent's version: the value row and the dialog with a
- * button). The value is the progress of a run, or how many files without tags are measured.
+ * button). The value is how many files without tags are measured, from the database: the system stops a long run
+ * every few minutes and starts it again, so a count of the run itself would start from zero each time.
  */
 @Composable
 private fun LoudnessRow(viewModel: LoudnessViewModel = hiltViewModel()) {
@@ -93,13 +94,7 @@ private fun LoudnessRow(viewModel: LoudnessViewModel = hiltViewModel()) {
 private fun loudnessValue(state: LoudnessRowState): String =
     when (val run = state.run) {
         LoudnessRun.WaitingForCharging -> stringResource(R.string.settings_loudness_waiting)
-        is LoudnessRun.Running ->
-            if (run.total == 0) {
-                stringResource(R.string.settings_loudness_starting)
-            } else {
-                stringResource(R.string.settings_loudness_count, run.done, run.total)
-            }
-        LoudnessRun.Idle, LoudnessRun.Done ->
+        is LoudnessRun.Running, LoudnessRun.Idle, LoudnessRun.Done ->
             stringResource(R.string.settings_loudness_count, state.counts.measured, state.counts.untagged)
     }
 

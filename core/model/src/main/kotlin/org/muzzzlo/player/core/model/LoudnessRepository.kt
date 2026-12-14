@@ -15,8 +15,14 @@ interface LoudnessRepository {
 
     fun observeCounts(): Flow<LoudnessCounts>
 
+    /** Tracks whose file gave no loudness (silence, unreadable); they are not tried again until the file changes. */
+    fun observeFailedIds(): Flow<Set<Long>>
+
     /** Tracks of the library without a gain in the tags that are still to be measured, oldest first. */
     suspend fun unmeasuredTrackIds(limit: Int): List<Long>
+
+    /** Whether the track is one of [unmeasuredTrackIds]: no gain in the tags, not measured, not failed. */
+    suspend fun needsMeasuring(trackId: Long): Boolean
 
     /** Keeps the measurement of the file of [trackId] as it is now; an unknown track is ignored. */
     suspend fun save(

@@ -5,7 +5,6 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.muzzzlo.player.core.model.DispatcherProvider
@@ -52,7 +51,8 @@ internal class DefaultWaveformRepository
 
         /** The peaks of the file; saves the loudness too when the track needs it. */
         private suspend fun decode(track: Track): WaveformPeaks? {
-            val measure = !track.replayGain.hasGain && track.id !in loudness.observeMeasured().first()
+            // Asked for this track alone: building the whole measured map here cost queries for every album.
+            val measure = !track.replayGain.hasGain && loudness.needsMeasuring(track.id)
             var collector: PeakCollector? = null
             var meter: LoudnessMeter? = null
             val complete =

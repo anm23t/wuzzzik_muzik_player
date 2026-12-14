@@ -105,6 +105,19 @@ class ReplayGainAudioProcessorTest {
     }
 
     @Test
+    fun `a measurement that arrives while the track plays waits for its next start`() {
+        // Measured mid-song (the waveform pass or the worker), the gain jumped within 30 ms (review of 2.10).
+        val processor = configured(trackOnly.copy(untaggedGainDb = -6f), gainDb = null, trackId = 1)
+        processor.process16(1000, 1000)
+
+        processor.measuredGains = mapOf(1L to ReplayGainInfo(trackGainDb = -12f))
+        assertEquals(ReplayGain.dbToLinear(-6f), processor.targetFactor, 1e-6f)
+
+        processor.stream = ReplayGainStream(ReplayGainInfo.NONE, albumInOrder = false, trackId = 1)
+        assertEquals(ReplayGain.dbToLinear(-12f), processor.targetFactor, 1e-6f)
+    }
+
+    @Test
     fun `a track without tags follows the measured gain as soon as it arrives`() {
         val processor = ReplayGainAudioProcessor(trackOnly.copy(untaggedGainDb = -6f))
         processor.stream = ReplayGainStream(ReplayGainInfo.NONE, albumInOrder = false, trackId = 1)
@@ -152,11 +165,12 @@ class ReplayGainAudioProcessorTest {
 
     private fun configured(
         settings: ReplayGainSettings,
-        gainDb: Float,
+        gainDb: Float?,
         encoding: Int = C.ENCODING_PCM_16BIT,
+        trackId: Long? = null,
     ): ReplayGainAudioProcessor =
         ReplayGainAudioProcessor(settings).apply {
-            stream = ReplayGainStream(ReplayGainInfo(trackGainDb = gainDb), albumInOrder = false)
+            stream = ReplayGainStream(ReplayGainInfo(trackGainDb = gainDb), albumInOrder = false, trackId = trackId)
             configure(AudioFormat(SAMPLE_RATE, 1, encoding))
             flush()
         }

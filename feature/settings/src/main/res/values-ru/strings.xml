@@ -84,8 +84,7 @@
     <string name="settings_loudness_hint">Измеряет файлы без тегов, только пока телефон заряжается.</string>
     <string name="settings_loudness_stop_hint">Нажмите, чтобы остановить.</string>
     <string name="settings_loudness_count">%1$d из %2$d</string>
-    <string name="settings_loudness_starting">Запуск…</string>
-    <string name="settings_loudness_waiting">Ждёт зарядки</string>
+    <string name="settings_loudness_waiting">Ждёт, идёт только на зарядке</string>
     <string name="settings_loudness_stop_title">Остановить измерение?</string>
     <string name="settings_loudness_stop_text">Уже измеренные треки останутся измеренными.</string>
     <string name="settings_loudness_stop">Остановить</string>

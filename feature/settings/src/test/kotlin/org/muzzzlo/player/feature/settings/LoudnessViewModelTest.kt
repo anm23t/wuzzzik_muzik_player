@@ -45,7 +45,11 @@ class LoudnessViewModelTest {
 
         override fun observeCounts() = MutableStateFlow(LoudnessCounts(measured = 3, untagged = 8))
 
+        override fun observeFailedIds(): Flow<Set<Long>> = emptyFlow()
+
         override suspend fun unmeasuredTrackIds(limit: Int): List<Long> = emptyList()
+
+        override suspend fun needsMeasuring(trackId: Long) = false
 
         override suspend fun save(
             trackId: Long,

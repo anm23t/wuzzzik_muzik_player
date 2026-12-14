@@ -56,8 +56,14 @@ internal class DefaultLoudnessRepository
                 .map { LoudnessCounts(it.measured, it.untagged) }
                 .flowOn(dispatchers.io)
 
+        override fun observeFailedIds(): Flow<Set<Long>> =
+            dao.observeFailedIds(Loudness.ANALYZER_VERSION).map { it.toSet() }.flowOn(dispatchers.io)
+
         override suspend fun unmeasuredTrackIds(limit: Int): List<Long> =
             withContext(dispatchers.io) { dao.unmeasuredTrackIds(limit, Loudness.ANALYZER_VERSION) }
+
+        override suspend fun needsMeasuring(trackId: Long): Boolean =
+            withContext(dispatchers.io) { dao.needsMeasuring(trackId, Loudness.ANALYZER_VERSION) }
 
         override suspend fun save(
             trackId: Long,
@@ -98,8 +104,12 @@ internal class DefaultLoudnessRepository
         private suspend fun albumValues(rows: List<ValidLoudnessRow>): Map<Long, AlbumValues> =
             albumsLock.withLock {
                 val result = HashMap<Long, AlbumValues>()
-                for ((albumId, members) in rows.filter { it.albumId != null }.groupBy { checkNotNull(it.albumId) }) {
-                    val trackCount = dao.presentTrackCountOfAlbum(albumId)
+                val byAlbum = rows.filter { it.albumId != null }.groupBy { checkNotNull(it.albumId) }
+                // One query for all albums: this runs on every change of the measurements or the tracks.
+                val trackCounts =
+                    if (byAlbum.isEmpty()) emptyMap() else dao.presentTrackCounts().associate { it.albumId to it.count }
+                for ((albumId, members) in byAlbum) {
+                    val trackCount = trackCounts[albumId] ?: 0
                     var cached = albums[albumId]
                     if (cached == null || cached.rows != members || cached.trackCount != trackCount) {
                         val whole = members.size == trackCount

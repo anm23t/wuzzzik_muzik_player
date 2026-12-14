@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import org.muzzzlo.player.core.database.dao.AlbumTrackCount
 import org.muzzzlo.player.core.database.dao.LoudnessCountRow
 import org.muzzzlo.player.core.database.dao.LoudnessDao
 import org.muzzzlo.player.core.database.dao.TrackStamps
@@ -47,6 +48,8 @@ class DefaultLoudnessRepositoryTest {
 
         override fun observeValid(version: Int): Flow<List<ValidLoudnessRow>> = rows
 
+        override fun observeFailedIds(version: Int) = flowOf(listOf(9L))
+
         override suspend fun histogramsOfAlbum(
             albumId: Long,
             version: Int,
@@ -55,7 +58,12 @@ class DefaultLoudnessRepositoryTest {
             return rows.value.filter { it.albumId == albumId }.mapNotNull { histograms[it.trackId] }
         }
 
-        override suspend fun presentTrackCountOfAlbum(albumId: Long) = albumSizes.getValue(albumId)
+        override suspend fun presentTrackCounts() = albumSizes.map { (album, count) -> AlbumTrackCount(album, count) }
+
+        override suspend fun needsMeasuring(
+            trackId: Long,
+            version: Int,
+        ) = trackId == 7L
 
         override suspend fun unmeasuredTrackIds(
             limit: Int,

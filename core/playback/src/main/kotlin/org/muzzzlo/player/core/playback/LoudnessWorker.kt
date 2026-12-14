@@ -1,9 +1,15 @@
 package org.muzzzlo.player.core.playback
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.ServiceInfo
+import android.os.Build
 import androidx.media3.common.util.UnstableApi
 import androidx.work.CoroutineWorker
 import androidx.work.Data
+import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.hilt.EntryPoint
@@ -68,6 +74,7 @@ internal class LoudnessWorker(
             if (inputData.getString(MODE) == MODE_TRACK) {
                 steps.measureTrack(inputData.getLong(TRACK_ID, 0))
             } else {
+                keepInForeground()
                 steps.measureLibrary({ isStopped }) { done, total ->
                     setProgress(workDataOf(DONE to done, TOTAL to total))
                 }
@@ -76,7 +83,40 @@ internal class LoudnessWorker(
         return Result.success()
     }
 
+    /**
+     * A plain worker is stopped by the system after about ten minutes, and its next start can be hours away
+     * (review of 2.10). Foreground work runs on. Android 12+ refuses it when the run starts in the background
+     * (the charger came on later): then the run goes on as plain work, as before.
+     */
+    private suspend fun keepInForeground() {
+        runCatching { setForeground(foregroundInfo()) }
+    }
+
+    private fun foregroundInfo(): ForegroundInfo {
+        val manager = applicationContext.getSystemService(NotificationManager::class.java)
+        val channel =
+            NotificationChannel(
+                CHANNEL,
+                applicationContext.getString(R.string.loudness_channel),
+                NotificationManager.IMPORTANCE_LOW,
+            )
+        manager.createNotificationChannel(channel)
+        val notification =
+            Notification.Builder(applicationContext, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(applicationContext.getString(R.string.loudness_notification))
+                .setOngoing(true)
+                .build()
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            ForegroundInfo(NOTIFICATION_ID, notification)
+        }
+    }
+
     companion object {
+        private const val CHANNEL = "loudness"
+        private const val NOTIFICATION_ID = 2010
         const val MODE = "mode"
         const val MODE_LIBRARY = "library"
         const val MODE_TRACK = "track"

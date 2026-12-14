@@ -8,9 +8,12 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.muzzzlo.player.core.database.dao.AlbumTrackCount
 import org.muzzzlo.player.core.database.dao.LoudnessCountRow
 import org.muzzzlo.player.core.database.entity.AlbumEntity
 import org.muzzzlo.player.core.database.entity.TrackEntity
@@ -140,6 +143,11 @@ class LoudnessDaoTest {
             assertEquals(listOf(1L, 7L), dao.unmeasuredTrackIds(10, VERSION))
             assertEquals(LoudnessCountRow(measured = 1, untagged = 4), dao.observeCounts(VERSION).first())
             assertEquals(listOf(1L), dao.unmeasuredTrackIds(1, VERSION))
+            assertTrue(dao.needsMeasuring(1L, VERSION))
+            assertFalse(dao.needsMeasuring(2L, VERSION))
+            assertFalse(dao.needsMeasuring(4L, VERSION))
+            assertFalse(dao.needsMeasuring(5L, VERSION))
+            assertEquals(listOf(5L), dao.observeFailedIds(VERSION).first())
 
             change(5, "file_size = 101")
             assertEquals(listOf(1L, 5L, 7L), dao.unmeasuredTrackIds(10, VERSION))
@@ -155,7 +163,7 @@ class LoudnessDaoTest {
             measure(1)
             measure(3)
 
-            assertEquals(2, dao.presentTrackCountOfAlbum(album))
+            assertEquals(listOf(AlbumTrackCount(album, 2)), dao.presentTrackCounts())
             val histograms = dao.histogramsOfAlbum(album, VERSION)
             assertEquals(1, histograms.size)
             assertArrayEquals(byteArrayOf(1), histograms.single())

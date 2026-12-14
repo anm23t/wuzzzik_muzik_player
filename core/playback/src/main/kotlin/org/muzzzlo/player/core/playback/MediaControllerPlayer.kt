@@ -234,14 +234,15 @@ internal class MediaControllerPlayer
             val ids = player.queueIds()
             val current = player.currentMediaItemIndex
             val original = originalIds
+            val nonStop = player.nonStopIndices()
             when {
                 player.shuffleModeEnabled && original == null -> {
                     originalIds = ids
-                    player.applyOrder(QueueShuffle.shuffledOrder(ids.size, current, Random.Default))
+                    player.applyOrder(QueueShuffle.shuffledOrder(ids.size, current, Random.Default, nonStop))
                 }
                 !player.shuffleModeEnabled && original != null -> {
                     originalIds = null
-                    player.applyOrder(QueueShuffle.unshuffledOrder(ids, current, original))
+                    player.applyOrder(QueueShuffle.unshuffledOrder(ids, current, original, nonStop))
                 }
             }
         }
@@ -291,7 +292,7 @@ internal class MediaControllerPlayer
                 }
             val nonStopIndices =
                 if (queueChanged) {
-                    (0 until player.mediaItemCount).filterTo(HashSet()) { player.getMediaItemAt(it).isNonStop() }
+                    player.nonStopIndices()
                 } else {
                     previous.nonStopIndices
                 }
@@ -383,6 +384,10 @@ private const val UNKNOWN_ID = -1L
 
 private fun Player.queueIds(): List<Long> =
     (0 until mediaItemCount).map { getMediaItemAt(it).toTrack()?.id ?: UNKNOWN_ID }
+
+/** Indices of the items non-stop added. */
+private fun Player.nonStopIndices(): Set<Int> =
+    (0 until mediaItemCount).filterTo(HashSet()) { getMediaItemAt(it).isNonStop() }
 
 /**
  * Puts the items in [order] (old indices) without touching the playing item: it is moved, everything around it is

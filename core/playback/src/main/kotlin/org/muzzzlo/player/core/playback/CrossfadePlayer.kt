@@ -123,7 +123,7 @@ internal class CrossfadePlayer(
                 .setAudioAttributes(deck.audioAttributes)
                 .setVolume(volume)
                 .setPlaybackParameters(sound)
-                .setPlaylist(deck.currentTimeline, deck.currentTracks, deck.mediaMetadata)
+                .setPlaylist(ListOrderTimeline(deck.currentTimeline), deck.currentTracks, deck.mediaMetadata)
                 .setPlaylistMetadata(deck.playlistMetadata)
                 .setCurrentMediaItemIndex(deck.currentMediaItemIndex)
                 .setContentPositionMs { deck.contentPosition }
